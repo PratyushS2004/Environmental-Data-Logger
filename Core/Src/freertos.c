@@ -24,7 +24,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include <string.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -44,13 +44,43 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN Variables */
-
+extern UART_HandleTypeDef huart2;
 /* USER CODE END Variables */
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
 
 /* USER CODE END FunctionPrototypes */
+
+/* Hook prototypes */
+void vApplicationStackOverflowHook(xTaskHandle xTask, signed char *pcTaskName);
+
+/* USER CODE BEGIN 4 */
+void vApplicationStackOverflowHook(xTaskHandle xTask, signed char *pcTaskName)
+{
+   /* Run time stack overflow checking is performed if
+   configCHECK_FOR_STACK_OVERFLOW is defined to 1 or 2. This hook function is
+   called if a stack overflow is detected. */
+   __disable_irq();
+   const char *message = "\r\nSTACK OVERFLOW task=";
+   HAL_UART_Transmit(&huart2,
+                 (uint8_t *)message,
+                 (uint16_t)strlen(message),
+                 HAL_MAX_DELAY);
+  
+  HAL_UART_Transmit(&huart2,
+                 (uint8_t *)pcTaskName,
+                 (uint16_t)strlen((const char *)pcTaskName),
+                 HAL_MAX_DELAY);
+  
+  const char *line = "\r\n";
+  HAL_UART_Transmit(&huart2,
+                 (uint8_t *)line,
+                 (uint16_t)strlen(line),
+                 HAL_MAX_DELAY);
+  while(1){ }
+}
+/* USER CODE END 4 */
 
 /* Private application code --------------------------------------------------*/
 /* USER CODE BEGIN Application */
