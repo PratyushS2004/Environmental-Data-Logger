@@ -1,0 +1,50 @@
+Forced stack overflow in SensorTask, firmware at 6ffee3f plus the
+uncommitted test patch below (PROVISION_LOG 0), 2026-12-02.
+Board: NUCLEO-F446RE + BME280 + W25Q64.
+configCHECK_FOR_STACK_OVERFLOW 2. SensorTask 512 words (2048 B).
+
+Test patch (applied to main.c for this run only, never committed):
+
+    static void StackOverflowTest(void)
+    {
+        volatile uint8_t buf[1760];
+        for (uint32_t i = 0; i < sizeof(buf); i++) { buf[i] = 0; }
+    }
+
+    called once in StartSensorTask, just before for(;;).
+
+Sizing, from -fstack-usage (main.c.su):
+- StartSensorTask frame 272 B, StackOverflowTest frame 1776 B.
+- 272 + 1776 = 2048 B, so the fill reaches the bottom of the stack
+  and overwrites the 16 byte pattern that method 2 checks, without
+  running far into the heap below it.
+- A first try with buf[1000000] (4 MB frame) would have moved SP
+  below RAM and HardFaulted before any context switch, so the hook
+  could never have run.
+
+What stack-overflow-hook.log holds, in order (one PuTTY session):
+1. A boot of the previous normal image on the full log left by the
+   earlier fill runs: RECOVERY SCAN_FULL, WRITES DISABLED.
+2. The provisioning image: 4 sectors erased and verified, 16384 B.
+3. The test image: RECOVERY SCAN_OK slot 0 seq 0, LOGGER STARTED,
+   a blank line, then STACK OVERFLOW task=SensorTask. Nothing after.
+
+What it shows:
+- The hook fires on a real overflow and prints the right task name.
+- No SAMPLE or APPEND VERIFIED lines, as predicted. The check runs
+  at the first context switch (vTaskDelayUntil at the top of the
+  loop), before the first sample, and the hook halts before the
+  scheduler picks StorageTask.
+- It stays halted. The log file's last write was 14:26:17 and it
+  was unchanged at 14:29:12 with PuTTY still logging, about 3 min
+  with no output (a SAMPLE is due every 250 ms, a STACK line every
+  10 s).
+
+What it does not show:
+- Only one overflow, in one task, of one size. StorageTask's hook
+  path was not forced.
+- Method 2 only checks at a context switch and only the last 16
+  bytes. An overflow that faults before a switch, or a frame that
+  jumps past the 16 bytes without writing them, is not caught.
+- HardFault_Handler is still an empty loop, so a fault halts
+  silently.
