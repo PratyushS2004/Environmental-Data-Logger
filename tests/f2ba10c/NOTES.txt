@@ -1,0 +1,74 @@
+StorageTask stalled for 5 s on purpose, firmware at f2ba10c plus the
+uncommitted test patch below (PROVISION_LOG 0), 2026-12-02.
+Board: NUCLEO-F446RE + BME280 + W25Q64.
+SensorTask 512 words, StorageTask 256 words, queue depth 4,
+configCHECK_FOR_STACK_OVERFLOW 2.
+
+Purpose: a stand-in for the sector erase that wraparound will need.
+Check that SensorTask keeps its 250 ms schedule while StorageTask is
+not draining the queue, that drops are counted correctly, and that
+stack high-water marks do not change on the DROP path.
+
+Test patch (StartStorageTask only, never committed):
+
+    uint32_t appends_this_boot = 0;          /* before the loop */
+    ...
+    appends_this_boot++;                     /* after the full check */
+    if (appends_this_boot == 16U) {
+        vTaskDelay(pdMS_TO_TICKS(5000));
+    }
+
+StorageTask stalls itself instead of being suspended by SensorTask, so
+it has already released uartMutex when it sleeps.
+
+Log provisioned before this run. The file starts with about 500 NUL
+bytes from the serial connection, then RECOVERY SCAN_OK slot 0 seq 0.
+About 15.5 s of firmware time (last tick 0x3C8C).
+
+Predictions, written before the run, and results:
+- 20 samples during the stall, 4 queued, 16 DROP lines.
+  Result: SAMPLE seq 0x10 to 0x23 (20) with no APPEND, DROP on
+  seq 0x14 to 0x23 (16), total=0x10 at the end. Matches.
+- When StorageTask wakes it drains the 4 queued records at once.
+  Result: 4 APPEND VERIFIED lines back to back (slots 0x10 to 0x13,
+  seq 0x10 to 0x13) right after SAMPLE seq 0x23. Matches.
+- seq minus slot is 16 after that.
+  Result: next append is slot 0x14 seq 0x24, and every append after
+  it has seq = slot + 0x10. Matches.
+- Tick deltas stay exactly 0xFA.
+  Result: 62 SAMPLE lines, all 61 deltas are 250, including across
+  the stall and the drain. Matches.
+- Stack unchanged.
+  Result: one STACK line, at tick 0x2710 (after the stall), with
+  sensor_free=0x528 storage_free=0x28C, the same as at 3cc2ba9.
+  Matches. It is a minimum since boot, so it covers the DROP path
+  and the vTaskDelay call.
+
+Totals: 62 samples = 46 appended + 16 dropped + 0 still queued.
+
+Line order: on a dropped sample the DROP line comes before its SAMPLE
+line, because SensorTask prints DROP as soon as the queue put fails.
+
+Second log, normal-run.log (same day, 21:07): a rerun meant to get a
+log without the NUL bytes. The test patch had already been removed,
+so this is f2ba10c with no patch, on a freshly provisioned log. It is
+not a stall run and has no DROP lines. It starts cleanly at RECOVERY
+SCAN_OK slot 0 seq 0, with no NUL bytes.
+- 209 SAMPLE, 209 APPEND VERIFIED, slot == seq on all, all 208 tick
+  deltas 250. About 52 s.
+- 5 STACK lines, all sensor_free=0x528 storage_free=0x270.
+- storage_free is 0x270 (624 B), 28 B lower than the 0x28C seen in
+  storage-stall.log and at 3cc2ba9, with the same StorageTask code.
+  Leading explanation, not proven: a tick interrupt arrived while
+  StorageTask was at its deepest call, and the Cortex-M4 stacked its
+  32 B exception frame on the task's stack. That depends on timing,
+  so shorter runs can miss it. The high-water mark is a measured
+  minimum, not a guaranteed worst case.
+
+What it does not show:
+- A real erase. The stall is a vTaskDelay, so StorageTask is blocked,
+  not busy-waiting on the flash status register as it will be during
+  an erase. That difference matters only once the busy-wait yields.
+- Only one STACK line, because the run was about 15.5 s, not 30 s.
+  It came after the stall, so the high-water marks include it.
+- The SAMPLES SKIPPED and error paths still have not run.
