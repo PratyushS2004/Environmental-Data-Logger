@@ -80,7 +80,9 @@ The sensor driver, flash driver, record builder and recovery scan are separate m
 
 FreeRTOS owns SysTick, so the HAL tick runs on TIM6. SysTick, PendSV and TIM6 are all at priority 15, the lowest.
 
-**Stack.** SensorTask prints a `STACK` line every 10 s with the minimum free stack each task has had (the FreeRTOS high-water mark). At 1024 bytes, SensorTask used 728 bytes (29% free), mostly in `snprintf`. Its stack was raised to 2048 bytes, which leaves 1320 bytes free. StorageTask uses 372 of its 1024 bytes.
+**Stack.** SensorTask prints a `STACK` line every 10 s with the minimum free stack each task has had (the FreeRTOS high-water mark). At 1024 bytes, SensorTask used 728 bytes (29% free), mostly in `snprintf`. Its stack was raised to 2048 bytes, which leaves 1320 bytes free. StorageTask used 372 of its 1024 bytes in most runs and 400 in one longer run (see Limits).
+
+**Stack overflow checking** is on (`configCHECK_FOR_STACK_OVERFLOW` 2). At every context switch FreeRTOS checks that the last 16 bytes of the outgoing task's stack still hold their fill pattern. If not, the hook disables interrupts, prints `STACK OVERFLOW task=<name>` with polling UART calls (no mutex, no `snprintf`, since it runs inside the context switch), and halts.
 
 ## Record format
 
@@ -127,7 +129,7 @@ Slot `n` lives at `0x7F9000 + 16 × n`. The log base is derived from the top of 
 
 **No runtime erase.** The log is erased once at provisioning and stops when full. There is no wraparound. This keeps the write path simple and makes every erase a deliberate act.
 
-**Console output.** Each cycle prints `SAMPLE tick=... seq=...` with the readings, then `APPEND VERIFIED slot=... seq=...`. The tick is the RTOS tick when SensorTask woke. SensorTask sends the record before printing, but StorageTask has the lower priority, so it only runs once the SAMPLE line is out. The order is always SAMPLE, then APPEND VERIFIED, and a failed append appears as a SAMPLE line with no APPEND VERIFIED after it. Every 10 s a `STACK sensor_free=... storage_free=...` line reports the stack high-water marks in bytes.
+**Console output.** Each cycle prints `SAMPLE tick=... seq=...` with the readings, then `APPEND VERIFIED slot=... seq=...`. The tick is the RTOS tick when SensorTask woke. SensorTask sends the record before printing, but StorageTask has the lower priority, so it only runs once the SAMPLE line is out. The order is always SAMPLE, then APPEND VERIFIED, and a failed append appears as a SAMPLE line with no APPEND VERIFIED after it. A dropped sample prints its DROP line before its SAMPLE line, because SensorTask reports the failed queue send first. Every 10 s a `STACK sensor_free=... storage_free=...` line reports the stack high-water marks in bytes.
 
 ## Evidence
 
@@ -141,6 +143,8 @@ Console excerpts from the earlier hardware runs are in [`tests/689b536/evidence-
 | 80083d8 | First FreeRTOS run, from a freshly provisioned log until well past full ([log](tests/80083d8/)). 1024 appends with slot equal to seq on every one. Then `LOGGER FULL`, StorageTask suspended, the next 4 samples went into the queue, and every sample after that printed a DROP line. The totals add up: 1548 samples = 1024 appended + 4 left in the queue + 520 dropped. |
 | b24d44a | Every consecutive SAMPLE tick difference was exactly 250 (145 differences across two boots) ([log](tests/b24d44a/)). A reset button press after slot 0x40, then resume at slot and seq 0x41 with an 8 ms scan. This was the first time recovery read records written by the task firmware. |
 | 6f4e9db, 3cc2ba9 | Stack high-water marks ([1024 B log](tests/6f4e9db/), [2048 B log](tests/3cc2ba9/)). SensorTask used 728 bytes with both stack sizes, as predicted from the same code path. StorageTask used 372 bytes. |
+| 6ffee3f | Forced stack overflow ([log](tests/6ffee3f/)). A temporary 1760 byte buffer in SensorTask, sized from the `-fstack-usage` output to reach the bottom of its 2048 byte stack. The hook printed `STACK OVERFLOW task=SensorTask` before the first sample, and the board stayed halted for about 3 minutes. |
+| f2ba10c | StorageTask stalled for 5 s on purpose, as a stand-in for a sector erase ([logs](tests/f2ba10c/)). The 20 samples during the stall gave 4 queued and 16 DROP lines. On waking, StorageTask wrote the 4 queued records back to back, and after that seq = slot + 16. Every tick delta stayed exactly 250, through the stall and the drain, and the stack marks did not change. A separate 52 s normal run: 209 appends with slot equal to seq, every delta 250. |
 
 Readings during the runs were about 21.7 °C, 99,260 Pa and 47 to 50 %RH, which is plausible for an indoor room in Columbus, Ohio.
 
@@ -165,7 +169,9 @@ These were not tested, or were tested only partly:
 - **Power loss.** Resume was shown across resets between appends, never across a power cut during a flash program, and there is no USB-unplug power cycle run. Torn records were tested only as simulated records in host and board tests. The accurate claim is "recovers from torn records (simulated)", not "survives power loss".
 - **Untested paths on hardware.** The CORRUPT skip has not run on real flash with the current code (an earlier board test passed, but that code was lost, and the 11 host tests cover the algorithm). The `READBACK MISMATCH` path and the `SAMPLES SKIPPED` path have never fired on hardware. With the task firmware, the setup halt on `SCAN_FULL` was seen once on the console but not captured in a log.
 - **Records lost at reset.** Records waiting in the queue are lost on a reset, and the next boot reuses their `seq`. That can be up to 4 records. It has not been observed, because both resets in the logs fell between cycles. The drop counter only counts records the queue refused, not records stranded in it when StorageTask stops.
-- **Stack margins.** Measured on the normal path only. The DROP path ran during the 80083d8 run, but before the STACK report existed. The SKIPPED and error paths have not run. Stack overflow checking (`configCHECK_FOR_STACK_OVERFLOW`) is off.
+- **Stack margins.** Measured on the normal path and the DROP path (f2ba10c). The SKIPPED and error paths have not run. A high-water mark is the lowest value seen, not a guaranteed worst case: StorageTask showed 652 bytes free in shorter runs and 624 in one 52 s run, with the same code. The leading explanation, not proven, is a tick interrupt arriving at StorageTask's deepest call and stacking its 32 byte exception frame on the task's stack.
+- **Overflow detection.** The check runs only at a context switch and only looks at the last 16 bytes of each stack. An overflow that faults before the next switch, or a large frame that skips past those 16 bytes without writing them, is not caught. `HardFault_Handler` is still an empty loop, so a fault halts silently. The hook was forced once, in SensorTask only.
+- **Erase stall.** The f2ba10c stall used `vTaskDelay`, so StorageTask was blocked, not busy-waiting on the flash status register as it will during a real erase.
 - **Polling drivers.** UART, I2C and SPI use blocking HAL calls that poll, so a task waiting on them keeps the CPU instead of blocking. That is fine now, but the flash busy-wait would need to yield before a 400 ms sector erase is added.
 - **Address mapping.** Slot to address mapping was checked on the wire for slots 0 and 0x3FF only, not stepped across all 1024.
 - **Addressing bugs.** The readback compare cannot catch a bug that sends both the program and the readback to the same wrong address. Only a later scan would.
@@ -185,6 +191,7 @@ These were not tested, or were tested only partly:
 - DMA for the flash write, with the completion interrupt signaling the waiting task
 - Log wraparound and wear leveling
 - A real power-cut test during flash programming, and a power-cycle resume run
-- Stack overflow checking, and a forced run of the DROP, SKIPPED and error paths with the STACK report on
+- A forced run of the SKIPPED and error paths with the STACK report on
+- A HardFault handler that reports the faulting address instead of halting silently
 - A repeated-boot test that resets the board many times and checks every scan result
 - Finishing the metadata journal
