@@ -11,6 +11,9 @@
 #define FLASH_LOG_SIZE_BYTES \
     (FLASH_LOG_SLOT_COUNT * SENSOR_RECORD_SIZE_BYTES)
 
+#define FLASH_LOG_SLOTS_PER_SECTOR \
+    (W25Q64_SECTOR_SIZE / SENSOR_RECORD_SIZE_BYTES)
+
 /*
  * Three reserved sectors follow the log:
  * guard sector, test sector A, test sector B.

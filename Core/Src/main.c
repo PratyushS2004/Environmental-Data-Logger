@@ -273,8 +273,8 @@ static const char *RecoveryStatusName(ScanStatus status)
         case SCAN_OK:
             return "SCAN_OK";
 
-        case SCAN_FULL:
-            return "SCAN_FULL";
+        case SCAN_NO_BLANK:
+            return "SCAN_NO_BLANK";
 
         case SCAN_IO_ERROR:
             return "SCAN_IO_ERROR";
@@ -484,7 +484,8 @@ int main(void)
       .classify = SensorRecord_Classify,
       .context = &hspi1,
       .base_address = FLASH_LOG_BASE_ADDRESS,
-      .slot_count = FLASH_LOG_SLOT_COUNT
+      .slot_count = FLASH_LOG_SLOT_COUNT,
+      .slots_per_sector = FLASH_LOG_SLOTS_PER_SECTOR
   };
 
   uint32_t recovery_start = HAL_GetTick();
@@ -524,9 +525,9 @@ int main(void)
           }
           break;
 
-      case SCAN_FULL:
+      case SCAN_NO_BLANK:
           Test_Print(
-              "RECOVERY FULL. WRITES DISABLED.\r\n");
+              "RECOVERY NO BLANK SLOT. WRITES DISABLED.\r\n");
           break;
 
       case SCAN_IO_ERROR:

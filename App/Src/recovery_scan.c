@@ -2,7 +2,13 @@
 #include "sensor_record.h"
 #include <string.h>
 
-/* Scans slots sequentially.
+/*
+ * OLD LINEAR SCAN, kept only so the build and host tests compile while
+ * the wraparound scan is written. It does not meet the contract in
+ * recovery_scan.h: it ignores slots_per_sector, never sets
+ * erase_sector, and stops at the first blank slot from slot 0.
+ *
+ * Scans slots sequentially.
  *
  * VALID: remember the record sequence number.
  * CORRUPT: skip the slot without trusting its contents.
@@ -12,7 +18,7 @@
  * BLANK must mean that all 16 bytes are 0xFF. That definition
  * belongs to SensorRecord_Classify(), not to the scan.
  *
- * If every slot is occupied, returns SCAN_FULL and sets
+ * If every slot is occupied, returns SCAN_NO_BLANK and sets
  * append_slot to RECOVERY_SCAN_NO_SLOT.
  *
  * On an I/O or argument error, result is initialized to
@@ -26,6 +32,7 @@ ScanStatus RecoveryScan(const ScanConfig *config, ScanResult *result) {
     if (result != NULL) {
         result->append_slot = RECOVERY_SCAN_NO_SLOT;
         result->next_seq = 0U;
+        result->erase_sector = RECOVERY_SCAN_NO_SECTOR;
     }
 
     if (config == NULL || result == NULL || config->read == NULL || config->classify == NULL || 
@@ -70,5 +77,5 @@ ScanStatus RecoveryScan(const ScanConfig *config, ScanResult *result) {
     result->append_slot = RECOVERY_SCAN_NO_SLOT;
     result->next_seq = have_valid ? last_valid_seq + 1U : 0U;
 
-    return SCAN_FULL;
+    return SCAN_NO_BLANK;
 }
