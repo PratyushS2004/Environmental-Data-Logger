@@ -505,6 +505,9 @@ int main(void)
   Test_Print(" next_seq=0x");
   Test_PrintHex32(recovery_result.next_seq);
 
+  Test_Print(" erase_sector=0x");
+  Test_PrintHex32(recovery_result.erase_sector);
+
   Test_Print(" elapsed_ticks=0x");
   Test_PrintHex32(recovery_elapsed);
 
@@ -554,6 +557,44 @@ if ((recovery_status == SCAN_OK) &&
     uint8_t calib_2[Block_2_Length];
 
     HAL_StatusTypeDef sensor_status;
+
+    /*
+     * Boot erase. A reset can land in the middle of an erase-ahead,
+     * leaving that sector half erased. The scan cannot tell a half
+     * erased sector from a good one, so erase it again every boot.
+     * This runs before osKernelInitialize: HAL_GetTick (TIM6) still
+     * works here, and Flash_WaitBusy depends on it.
+     */
+    if (recovery_result.erase_sector >=
+        (FLASH_LOG_SLOT_COUNT / FLASH_LOG_SLOTS_PER_SECTOR))
+    {
+        Test_Print("BOOT ERASE FAULT. INVALID SECTOR. LOGGER STOPPED.\r\n");
+        while (1) { HAL_Delay(1000); }
+    }
+
+    uint32_t erase_address = FLASH_LOG_BASE_ADDRESS +
+        (recovery_result.erase_sector * W25Q64_SECTOR_SIZE);
+
+    uint32_t erase_start = HAL_GetTick();
+
+    HAL_StatusTypeDef erase_status =
+        Flash_SectorErase(erase_address, &hspi1);
+
+    uint32_t erase_elapsed = HAL_GetTick() - erase_start;
+
+    Test_Print("BOOT ERASE address=0x");
+    Test_PrintHex32(erase_address);
+    Test_Print(" status=0x");
+    Test_PrintHex32((uint32_t)erase_status);
+    Test_Print(" elapsed_ticks=0x");
+    Test_PrintHex32(erase_elapsed);
+    Test_Print("\r\n");
+
+    if (erase_status != HAL_OK)
+    {
+        Test_Print("BOOT ERASE FAULT. LOGGER STOPPED.\r\n");
+        while (1) { HAL_Delay(1000); }
+    }
 
     sensor_status = BME280_Configure(&hi2c1);
 
