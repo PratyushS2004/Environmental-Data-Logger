@@ -1,8 +1,8 @@
 # STM32 Environmental Data Logger
 
-A bare-board data logger on an STM32 Nucleo-F446RE. Every 250 ms it reads temperature, pressure and humidity from a BME280, packs the reading into a 16 byte CRC-protected record, and appends it to a W25Q64 SPI flash with readback verification. Sampling and storage run as two FreeRTOS tasks joined by a queue. On every boot a recovery scan walks the log, skips corrupt records, and resumes at the correct slot and sequence number. When the log is full it stops writing and says so.
+A bare-board data logger on an STM32 Nucleo-F446RE. Every 250 ms it reads temperature, pressure and humidity from a BME280, packs the reading into a 16 byte CRC-protected record, and appends it to a W25Q64 SPI flash with readback verification. Sampling and storage run as two FreeRTOS tasks joined by a queue. The log is circular: before the writer enters a new flash sector, it erases the sector after it, so one blank sector always sits ahead of the newest record and the oldest records are overwritten. On every boot a recovery scan finds the newest record by sequence number, skips corrupt records, and resumes at the correct slot and sequence number.
 
-The behavior listed under Evidence ran on hardware, and the full-log boot was also checked at the SPI bus level with a USB logic analyzer. Some paths described in the design are covered only by host tests or have not fired yet. The limits section lists them.
+The behavior listed under Evidence ran on hardware, and a boot of the earlier fill-once firmware was also checked at the SPI bus level with a USB logic analyzer. Some paths described in the design are covered only by host tests or have not fired yet. The limits section lists them.
 
 ## Hardware
 
@@ -22,11 +22,11 @@ cmake --preset Debug
 cmake --build --preset Debug
 ```
 
-A clean checkout builds without any local files. This was verified with a fresh `git worktree` build at ebd9595, at 36be819, and at 87eb760 after the move to FreeRTOS. The normal image and the provisioning image both compile with zero warnings. At 87eb760 the normal Debug image uses 44,736 bytes of flash and 21,152 bytes of RAM. Most of that RAM is the 15,360 byte FreeRTOS heap, which holds the task stacks, the queue and the mutex. The provisioning image halts before the scheduler starts, so the scheduler code is unreachable and the linker drops it. That image uses 23,216 bytes of flash and 3,120 bytes of RAM.
+A clean checkout builds without any local files. This was verified with a fresh `git worktree` build at ebd9595, at 36be819, at 87eb760 after the move to FreeRTOS, and at 46e9126 after wraparound. The normal image and the provisioning image both compile with zero warnings. At 46e9126 the normal Debug image uses 45,976 bytes of flash and 21,160 bytes of RAM. Most of that RAM is the 15,360 byte FreeRTOS heap, which holds the task stacks, the queue and the mutex. The provisioning image halts before the scheduler starts, so the scheduler code is unreachable and the linker drops it. That image uses 23,624 bytes of flash and 3,120 bytes of RAM.
 
 ### Provisioning a new chip
 
-The normal firmware never erases the log. To prepare a chip, set `PROVISION_LOG` to 1 near the top of `Core/Src/main.c`, build, and flash. That image erases the four log sectors, reads back all 16,384 bytes to confirm they are 0xFF, prints the result, and halts. Then set the flag back to 0 and flash the normal build.
+The normal firmware erases one sector at a time as the log wraps, but it never erases a log it cannot make sense of. A log with no blank slot anywhere, such as a chip filled by the older fill-once firmware, stops the boot with `SCAN_NO_BLANK` and nothing is erased. To prepare a chip, set `PROVISION_LOG` to 1 near the top of `Core/Src/main.c`, build, and flash. That image erases the four log sectors, reads back all 16,384 bytes to confirm they are 0xFF, prints the result, and halts. Then set the flag back to 0 and flash the normal build.
 
 A provisioning image left on the board erases the log on every reset. The only protection is that the flag defaults to 0. A normal boot always prints a `RECOVERY` line and a provisioning image never does, so the two are easy to tell apart on the console.
 
@@ -37,9 +37,11 @@ A provisioning image left on the board erases the log on every reset. The only p
                    │
        HAL, clock and peripheral init
                    │
-       recovery scan of log region ──► SCAN_FULL, SCAN_IO_ERROR ──► print reason, halt
-                   │                                                (scheduler never starts)
+       recovery scan of log region ──► SCAN_NO_BLANK, SCAN_IO_ERROR ──► print reason, halt
+                   │                                                    (scheduler never starts)
                 SCAN_OK
+                   │
+       boot erase of the sector ahead ──► failure ──► halt
                    │
        BME280 configure + calibration ──► failure ──► halt
                    │
@@ -53,10 +55,12 @@ A provisioning image left on the board erases the log on every reset. The only p
         │                                     │
    BME280 forced measurement            append: blank check ► program ► readback ► compare
         │                                     │
-   build 16 B record (hardware CRC)     advance slot
+   build 16 B record (hardware CRC)     advance slot, 1023 wraps to 0
         │                                     │
-   send to queue, no wait ─── depth 4 ──►     log full or append failed?
-        │   queue full ► DROP line            └── yes ──► print reason, suspend task
+   send to queue, no wait ─── depth 4 ──►     entered a new sector? ► erase the next one
+        │   queue full ► DROP line            │
+        │                                     append or erase failed?
+        │                                     └── yes ──► print reason, suspend task
         │
    advance seq, print SAMPLE line
 ```
@@ -69,18 +73,20 @@ The sensor driver, flash driver, record builder and recovery scan are separate m
 
 **SensorTask** runs above normal priority, because it is the one with a deadline. It wakes with `vTaskDelayUntil`, which schedules from the previous wake time rather than from when the loop finished, so the period does not drift. It reads the sensor, builds the record, and sends it to the queue with a zero timeout. It owns `seq`.
 
-**StorageTask** runs at normal priority. It has no deadline and only reacts to the queue. It blocks until a record arrives, appends it, and owns the append slot.
+**StorageTask** runs at normal priority. It has no deadline and only reacts to the queue. It blocks until a record arrives, appends it, owns the append slot, and runs the erase-ahead.
 
-**Queue and drops.** The queue holds 4 finished records. If it is full, SensorTask does not wait. It prints `DROP seq=... total=...`, counts the drop, and still advances `seq`, so a dropped sample leaves a gap in `seq`. The depth is sized so that a 400 ms sector erase, which wraparound will need, fits with room to spare.
+**Queue and drops.** The queue holds 4 finished records. If it is full, SensorTask does not wait. It prints `DROP seq=... total=...`, counts the drop, and still advances `seq`, so a dropped sample leaves a gap in `seq`. The depth covers 1 s of samples, so a sector erase fits with room to spare: about 50 ms measured, 400 ms worst case by the datasheet figure used in the design.
+
+**Waiting on the flash.** The flash driver polls the status register until the chip is no longer busy. Between polls it calls `Flash_Yield`. The driver's own version is an empty weak function, so the driver has no RTOS code and its host tests build without FreeRTOS. `main.c` replaces it with one that calls `vTaskDelay(1)` once the scheduler is running, so StorageTask sleeps through an erase instead of spinning. The boot erase runs before the scheduler starts, so it still polls.
 
 **Shared resources.**
 - **UART.** `Test_Print` takes a mutex once the scheduler objects exist, and prints directly before that. The mutex has priority inheritance.
 - **CRC unit.** `HAL_CRC_Calculate` resets the unit and then accumulates, so two tasks sharing it could corrupt a CRC without any error. At runtime only SensorTask uses it. The append verify no longer recomputes the CRC (see below), and the recovery scan uses it before the scheduler starts.
-- **SPI flash.** Only StorageTask uses it after startup, so it has no lock yet.
+- **SPI flash.** Only StorageTask uses it after startup, so it has no lock yet. The BME280 is on I2C, so the two tasks share no bus.
 
 FreeRTOS owns SysTick, so the HAL tick runs on TIM6. SysTick, PendSV and TIM6 are all at priority 15, the lowest.
 
-**Stack.** SensorTask prints a `STACK` line every 10 s with the minimum free stack each task has had (the FreeRTOS high-water mark). At 1024 bytes, SensorTask used 728 bytes (29% free), mostly in `snprintf`. Its stack was raised to 2048 bytes, which leaves 1320 bytes free. StorageTask used 372 of its 1024 bytes in most runs and 400 in one longer run (see Limits).
+**Stack.** SensorTask prints a `STACK` line every 10 s with the minimum free stack each task has had (the FreeRTOS high-water mark). At 1024 bytes, SensorTask used 728 bytes (29% free), mostly in `snprintf`. Its stack was raised to 2048 bytes, which leaves 1320 bytes free. StorageTask used 372 of its 1024 bytes before wraparound, 388 with the erase-ahead, and 416 with the flash yield (see Limits for why these marks move).
 
 **Stack overflow checking** is on (`configCHECK_FOR_STACK_OVERFLOW` 2). At every context switch FreeRTOS checks that the last 16 bytes of the outgoing task's stack still hold their fill pattern. If not, the hook disables interrupts, prints `STACK OVERFLOW task=<name>` with polling UART calls (no mutex, no `snprintf`, since it runs inside the context switch), and halts.
 
@@ -119,17 +125,23 @@ Slot `n` lives at `0x7F9000 + 16 × n`. The log base is derived from the top of 
 
 ## Scan and append policy
 
-**Recovery scan.** The scan runs once at boot, before the scheduler starts. It walks the log in physical order from slot 0. Corrupt slots are skipped and never reused. The first blank slot ends the scan and becomes the append slot. The next sequence number is the last valid `seq` plus one, or 0 for an empty log. If every slot is occupied, the scan reports `SCAN_FULL`. A HAL read failure reports `SCAN_IO_ERROR`, and the firmware stops without writing.
+**Recovery scan.** The scan runs once at boot, before the scheduler starts, in two passes. After a wrap, slot order is not time order, so the position of a record says nothing about its age. Pass 1 reads all 1024 slots and finds the newest valid record, meaning the one with the highest `seq`. Pass 2 starts at the slot after it and walks forward, wrapping from slot 1023 to slot 0, to the first blank slot, which becomes the append slot. Corrupt slots are skipped and never reused, and a corrupt record's `seq` is never read. The next sequence number is the newest `seq` plus one, or 0 when there is no valid record. The scan also returns the sector after the append slot's sector, for the boot erase. Pass 2 reads the flash again instead of keeping a copy of the log. On a healthy chip the first slot it reads is the blank one, so it costs one read.
+
+If no slot is blank, the scan reports `SCAN_NO_BLANK`. With erase-ahead a healthy chip always has a blank sector, so this means bad wiring, a bad chip, or a log written by other firmware. A HAL read failure reports `SCAN_IO_ERROR`. In both cases the firmware prints the reason and halts without writing or erasing anything. Because pass 1 always reads every slot, every boot takes about 125 ms to scan, even on an empty log.
+
+**Erase-ahead.** When the append slot crosses into a new sector, StorageTask erases the sector after it before writing anything more. The sector it just entered is already blank, because it was erased one sector earlier, or at boot. So one blank sector always separates the newest record from the oldest. With 4 sectors, one blank and one filling, the log holds 512 to 768 records, about 2 to 3 minutes at 250 ms.
+
+**Boot erase.** A reset can land in the middle of an erase-ahead and leave that sector half erased. The scan cannot tell a half-erased sector from a good one, so every boot erases the sector after the append slot's sector again before the logger starts. If that erase fails, the boot halts.
 
 **Append.** Before programming, the firmware reads the destination slot and requires all 16 bytes to be 0xFF. It programs the record once, reads it back into a separate buffer, and compares it byte for byte with what was programmed. Only then does it advance the slot counter. Before 3794807 the append also classified the readback, which recomputes the CRC. That step was removed so the CRC unit has one user at runtime. The record's CRC was computed by `SensorRecord_Build` before it was queued, so a byte-exact readback already implies a valid CRC.
 
-**Failures are terminal.** Any append failure prints the specific reason and suspends StorageTask for the rest of that boot. SensorTask keeps sampling, the queue fills, and every later sample prints a DROP line. Nothing retries, reprograms, or erases. A failed program leaves the slot in an uncertain state, and the next boot's scan is the right place to judge it, not a retry that might program over half-written bits.
+**Failures are terminal.** Any append or erase-ahead failure prints the specific reason and suspends StorageTask for the rest of that boot. SensorTask keeps sampling, the queue fills, and every later sample prints a DROP line. Nothing retries or reprograms. A failed program leaves the slot in an uncertain state, and the next boot's scan is the right place to judge it, not a retry that might program over half-written bits.
 
 **Sequence numbers are a schedule.** Samples are taken every 250 ms, start to start, with `vTaskDelayUntil`. If SensorTask falls a full period or more behind, it skips the missed samples instead of firing them back to back, advances `seq` past them, and prints one `SAMPLES SKIPPED` line. A sample the queue refuses also advances `seq`. So `seq` is the scheduled sample index, not a count of records. A failed append never leaves a gap, because StorageTask stops and the next boot reuses that `seq` at the next slot. That case shows up as the slot number and the sequence number drifting apart. A gap with no CORRUPT slot at that position means samples were skipped or dropped. A gap with a CORRUPT slot there means a record that was verified at write time went bad later. A record still in the queue when the board resets never reaches flash, and the next boot reuses its `seq`. Flash never holds the same `seq` twice, but the UART log can.
 
-**No runtime erase.** The log is erased once at provisioning and stops when full. There is no wraparound. This keeps the write path simple and makes every erase a deliberate act.
+**From fill-once to circular.** Until 027fbc8 the log was erased only at provisioning and stopped writing when full, and the scan reported `SCAN_FULL` on a full log. The evidence rows before b96ff38 below come from that firmware.
 
-**Console output.** Each cycle prints `SAMPLE tick=... seq=...` with the readings, then `APPEND VERIFIED slot=... seq=...`. The tick is the RTOS tick when SensorTask woke. SensorTask sends the record before printing, but StorageTask has the lower priority, so it only runs once the SAMPLE line is out. The order is always SAMPLE, then APPEND VERIFIED, and a failed append appears as a SAMPLE line with no APPEND VERIFIED after it. A dropped sample prints its DROP line before its SAMPLE line, because SensorTask reports the failed queue send first. Every 10 s a `STACK sensor_free=... storage_free=...` line reports the stack high-water marks in bytes.
+**Console output.** Each boot prints `RECOVERY status=... append_slot=... next_seq=... erase_sector=... elapsed_ticks=...`, then `BOOT ERASE address=... status=... elapsed_ticks=...`. Each cycle prints `SAMPLE tick=... seq=...` with the readings, then `APPEND VERIFIED slot=... seq=...`. The tick is the RTOS tick when SensorTask woke. SensorTask sends the record before printing, but StorageTask has the lower priority, so it only runs once the SAMPLE line is out. The order is always SAMPLE, then APPEND VERIFIED, and a failed append appears as a SAMPLE line with no APPEND VERIFIED after it. A dropped sample prints its DROP line before its SAMPLE line, because SensorTask reports the failed queue send first. Every 10 s a `STACK sensor_free=... storage_free=...` line reports the stack high-water marks in bytes. Each erase-ahead prints `ERASE AHEAD address=... status=... elapsed_ticks=...` right after the APPEND VERIFIED line for the last slot of a sector.
 
 ## Evidence
 
@@ -145,10 +157,13 @@ Console excerpts from the earlier hardware runs are in [`tests/689b536/evidence-
 | 6f4e9db, 3cc2ba9 | Stack high-water marks ([1024 B log](tests/6f4e9db/), [2048 B log](tests/3cc2ba9/)). SensorTask used 728 bytes with both stack sizes, as predicted from the same code path. StorageTask used 372 bytes. |
 | 6ffee3f | Forced stack overflow ([log](tests/6ffee3f/)). A temporary 1760 byte buffer in SensorTask, sized from the `-fstack-usage` output to reach the bottom of its 2048 byte stack. The hook printed `STACK OVERFLOW task=SensorTask` before the first sample, and the board stayed halted for about 3 minutes. |
 | f2ba10c | StorageTask stalled for 5 s on purpose, as a stand-in for a sector erase ([logs](tests/f2ba10c/)). The 20 samples during the stall gave 4 queued and 16 DROP lines. On waking, StorageTask wrote the 4 queued records back to back, and after that seq = slot + 16. Every tick delta stayed exactly 250, through the stall and the drain, and the stack marks did not change. A separate 52 s normal run: 209 appends with slot equal to seq, every delta 250. |
+| b96ff38 | Boot erase ([log](tests/b96ff38/)). On a chip filled by the fill-once firmware, the new scan returned `SCAN_NO_BLANK` in 251 ms (two passes over 1024 slots), and the boot halted with no erase. After provisioning: `SCAN_OK` at slot 0, `BOOT ERASE` of sector 1 in 50 ms, then 47 appends with slot equal to seq. |
+| 027fbc8 | A full wrap ([log](tests/027fbc8/)). 1038 appends from a blank log, with slot equal to seq mod 1024 on every one, no seq gaps, no DROP, and every tick delta 250. Four erase-aheads, each 50 ms with status 0. The third and fourth erased sectors 0 and 1, which held seqs 0 to 511, and seq 0x400 then went to slot 0. A reset after slot 0xD, then resume at slot 0xE with seq 0x40E, which the scan found by highest seq after the wrap. |
+| 46e9126 | Flash yield ([log](tests/46e9126/)). 496 appends with slot equal to seq, no DROP, every tick delta 250, and one erase-ahead in 50 ms while StorageTask slept between status polls. |
 
 Readings during the runs were about 21.7 °C, 99,260 Pa and 47 to 50 %RH, which is plausible for an indoor room in Columbus, Ohio.
 
-**Logic analyzer check of the full-log boot.** The decoded capture holds 1024 read transactions. 1023 of them decode cleanly as a `03` read command, and none of them carries a write enable (`06`), sector erase (`20`) or page program (`02`) command. So the full-log boot only read flash. The last transaction addresses `0x7FCFF0` (slot 0x3FF), and its payload decodes to the same seq and readings as the last SAMPLE line. The first transaction addresses slot 0. The addresses in between were not checked one by one. The span from the first chip select fall to the last chip select rise is about 125.3 ms, which agrees with `elapsed_ticks`.
+**Logic analyzer check of the full-log boot.** This and the next two paragraphs describe the fill-once firmware, whose scan stopped at the first blank slot and reported `SCAN_FULL` on a full log. The decoded capture holds 1024 read transactions. 1023 of them decode cleanly as a `03` read command, and none of them carries a write enable (`06`), sector erase (`20`) or page program (`02`) command. So the full-log boot only read flash. The last transaction addresses `0x7FCFF0` (slot 0x3FF), and its payload decodes to the same seq and readings as the last SAMPLE line. The first transaction addresses slot 0. The addresses in between were not checked one by one. The span from the first chip select fall to the last chip select rise is about 125.3 ms, which agrees with `elapsed_ticks`.
 
 **A missed prediction.** Before the full-log run, I predicted a full scan would take 65 to 85 ms, based on about 61 µs of SPI clock time per read. It took 125 ms, about 122 µs per read. The partial scans had already pointed to about 124 ms, but I kept the original prediction on record to test it as written. The extra time per read has not yet been broken down between gaps on the bus and work in the firmware.
 
@@ -158,7 +173,9 @@ The cause is in the startup order. `HAL_SPI_Init` configures SPI1 but leaves it 
 
 The fix (3fa350d) enables SPI1 once right after initialization, while chip select is still high, so SCK is driven low before the flash is ever selected. After the fix, captures of both an OpenOCD boot and a reset-button boot show SCK low before chip select falls, no dip, a first transaction that decodes directly as `03 7F 90 00` returning slot 0's record, and the expected `SCAN_FULL` in 125 ms.
 
-**Earlier bring-up work** includes logic analyzer captures of each W25Q64 command sequence, 29 on-board tests of the record builder, a board table test of the classifier with a mutation check, 11 host tests of the recovery scan, and a neighbor erase test on the test sectors with a negative control (evidence at commit 00e5e66 in [`tests/evidence/flash_erase_neighbor/`](tests/evidence/flash_erase_neighbor/); the test code has since been removed).
+**Earlier bring-up work** includes logic analyzer captures of each W25Q64 command sequence, 29 on-board tests of the record builder, a board table test of the classifier with a mutation check, 11 host tests of the old linear scan, and a neighbor erase test on the test sectors with a negative control (evidence at commit 00e5e66 in [`tests/evidence/flash_erase_neighbor/`](tests/evidence/flash_erase_neighbor/); the test code has since been removed).
+
+**Host tests of the wraparound scan.** 14 host tests in [`tests/scan_host/`](tests/scan_host/) run the scan against an 8-slot RAM image (4 sectors of 2). Tests 1 to 7 are states the firmware can reach, each traced forward from a fresh chip under the erase-ahead rule: an empty log, a wrap, a torn record, an interrupted erase, and corrupt slots after a wrap. The rest cover error paths and bad configurations. Six of seven mutations of the scan were caught, and the one that was not gives the same answer by construction ([notes](tests/1bab99c/)). The flash driver also has 9 host tests against a mock HAL in [`tests/flash_host/`](tests/flash_host/), last run at 46e9126.
 
 **Firmware version.** The full-log evidence was captured on the 689b536 image. No binary hash was recorded, so the link between each run and its commit rests on flashing builds of committed source. Since then the code changed by removing functions that had no callers (checked with `git grep`), building the provisioning code only when `PROVISION_LOG` is set, and the SPI startup fix in 3fa350d. The fix does change the boot path, so the full-log boot was captured again on 3fa350d and gave the same result.
 
@@ -167,12 +184,16 @@ The fix (3fa350d) enables SPI1 once right after initialization, while chip selec
 These were not tested, or were tested only partly:
 
 - **Power loss.** Resume was shown across resets between appends, never across a power cut during a flash program, and there is no USB-unplug power cycle run. Torn records were tested only as simulated records in host and board tests. The accurate claim is "recovers from torn records (simulated)", not "survives power loss".
-- **Untested paths on hardware.** The CORRUPT skip has not run on real flash with the current code (an earlier board test passed, but that code was lost, and the 11 host tests cover the algorithm). The `READBACK MISMATCH` path and the `SAMPLES SKIPPED` path have never fired on hardware. With the task firmware, the setup halt on `SCAN_FULL` was seen once on the console but not captured in a log.
-- **Records lost at reset.** Records waiting in the queue are lost on a reset, and the next boot reuses their `seq`. That can be up to 4 records. It has not been observed, because both resets in the logs fell between cycles. The drop counter only counts records the queue refused, not records stranded in it when StorageTask stops.
-- **Stack margins.** Measured on the normal path and the DROP path (f2ba10c). The SKIPPED and error paths have not run. A high-water mark is the lowest value seen, not a guaranteed worst case: StorageTask showed 652 bytes free in shorter runs and 624 in one 52 s run, with the same code. The leading explanation, not proven, is a tick interrupt arriving at StorageTask's deepest call and stacking its 32 byte exception frame on the task's stack.
+- **Untested paths on hardware.** The CORRUPT skip has not run on real flash with the current code (an earlier board test passed, but that code was lost, and the host tests cover the algorithm). The `READBACK MISMATCH` path, the `SAMPLES SKIPPED` path, and the erase-ahead and boot erase fault paths have never fired on hardware.
+- **Reset during an erase.** The boot erase exists for a reset that lands in the middle of an erase-ahead, and that case has not been tried on hardware. On hardware the boot erase has only cleared sectors that were already blank. Erasing sectors that held records was shown only by the erase-ahead. The interrupted erase is covered only as a simulated state in host test 5.
+- **Short history and flash wear.** The log keeps only the last 2 to 3 minutes. One lap of 1024 slots takes 256 s, so each sector is erased about 340 times a day, plus once per boot for one of them. At the 100,000 erase cycles commonly quoted for this chip (not checked against the datasheet), that wears the log region out in under a year of continuous running. A larger log region or wear leveling would fix both.
+- **Flash yield.** Not shown directly: that the Idle task actually runs while StorageTask waits on an erase (there is no idle counter), and whether sleeping a tick per poll changes the erase time. The one erase measured each way, polling at boot and sleeping in the task, took 51 and 50 ms.
+- **Sequence limits.** A `seq` past 0xFFFFFFFF is not handled. At 4 samples a second that takes about 34 years. Two valid records with the same `seq` should not happen. If they did, the scan would pick the one in the lower slot, and no test covers it.
+- **Records lost at reset.** Records waiting in the queue are lost on a reset, and the next boot reuses their `seq`. That can be up to 4 records. It has not been observed, because every reset in the logs fell between cycles. The drop counter only counts records the queue refused, not records stranded in it when StorageTask stops.
+- **Stack margins.** Measured on the normal path and the DROP path (f2ba10c). The SKIPPED and error paths have not run. A high-water mark is the lowest value seen, not a guaranteed worst case: StorageTask showed 652 bytes free in shorter runs and 624 in one 52 s run, with the same code. At 46e9126 it showed 636 bytes free in the first four reports (to 40 s), then 608 from the fifth (50 s) on, before any erase-ahead, although the yield path had run on every append from the start. Both late steps were 28 bytes. The leading explanation, not proven, is an interrupt arriving at StorageTask's deepest call and stacking its exception frame on the task's stack.
 - **Overflow detection.** The check runs only at a context switch and only looks at the last 16 bytes of each stack. An overflow that faults before the next switch, or a large frame that skips past those 16 bytes without writing them, is not caught. `HardFault_Handler` is still an empty loop, so a fault halts silently. The hook was forced once, in SensorTask only.
-- **Erase stall.** The f2ba10c stall used `vTaskDelay`, so StorageTask was blocked, not busy-waiting on the flash status register as it will during a real erase.
-- **Polling drivers.** UART, I2C and SPI use blocking HAL calls that poll, so a task waiting on them keeps the CPU instead of blocking. That is fine now, but the flash busy-wait would need to yield before a 400 ms sector erase is added.
+- **Erase time.** Every measured erase took about 50 ms. A slow erase near the 400 ms worst case has not been seen, so the claim that one drops no samples rests on the queue holding 1 s of records, not on a measured slow erase.
+- **Polling drivers.** UART, I2C and SPI transfers use blocking HAL calls that poll, so a task in the middle of one keeps the CPU. Only the wait for the flash to finish an erase or program sleeps.
 - **Address mapping.** Slot to address mapping was checked on the wire for slots 0 and 0x3FF only, not stepped across all 1024.
 - **Addressing bugs.** The readback compare cannot catch a bug that sends both the program and the readback to the same wrong address. Only a later scan would.
 - **Bad wiring.** The scan reports only failures that HAL reports. If SPI succeeds but returns garbage, the result is CORRUPT slots, not `SCAN_IO_ERROR`.
@@ -183,14 +204,16 @@ These were not tested, or were tested only partly:
 - **Datasheet figures.** Timing numbers used during design (BME280 measurement time, page program and erase times) and the F446 CRC unit details have not been rechecked against the datasheets.
 - **Metadata journal.** `metadata_journal.c` and `metadata_crc.c` are in the repository but are host tested only and not compiled into the firmware. That work is paused.
 - **Provisioning safety.** A provisioning image left flashed erases the log on every reset.
+- **Boot scan time.** Pass 1 reads all 1024 slots on every boot, so the scan takes about 125 ms even on an empty log. The fill-once scan stopped at the first blank slot.
 
 ## Future work
 
 - A mutex around the SPI flash once a second task needs it (for example the command task below)
 - A UART command task (`status`, `dump`)
 - DMA for the flash write, with the completion interrupt signaling the waiting task
-- Log wraparound and wear leveling
-- A real power-cut test during flash programming, and a power-cycle resume run
+- A larger log region or wear leveling, for longer history and less wear per sector
+- A real power-cut test during flash programming and during an erase, and a power-cycle resume run
+- An idle-time counter, to show what the flash yield gives back
 - A forced run of the SKIPPED and error paths with the STACK report on
 - A HardFault handler that reports the faulting address instead of halting silently
 - A repeated-boot test that resets the board many times and checks every scan result

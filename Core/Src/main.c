@@ -1103,8 +1103,8 @@ void StartStorageTask(void *argument)
     osMessageQueueGet(recordQueueHandle, &record, NULL, osWaitForever);
      /*
          * Logger_AppendRecord performs the destination blank
-         * check, one program attempt, readback classification,
-         * and exact byte comparison.
+         * check, one program attempt, a readback, and an exact
+         * byte comparison with the record it programmed.
          */
         if (Logger_AppendRecord(
             append_slot, &record, &hspi1) != HAL_OK)
