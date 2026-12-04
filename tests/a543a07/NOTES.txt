@@ -36,7 +36,7 @@ Busy 850 ms per 10 s. Accounted for: SAMPLE + APPEND VERIFIED lines,
 135 chars at 115200 8N1 = 11.7 ms x 40 = 469 ms; STACK + IDLE lines
 ~106 chars = 9 ms. Left: ~372 ms, 9.3 ms per 250 ms cycle.
 Explanation (from code and datasheet, not measured on its own):
-BME280_ReadForced waits for the forced measurement with HAL_Delay(1)
+BME280_WaitForMeasurement polls the status register with HAL_Delay(1)
 polling, which busy-waits on the TIM6 tick, so SensorTask never
 blocks. Datasheet max measurement time at x1/x1/x1 is
 1.25 + 2.3 + 2.875 + 2.875 = 9.3 ms.
