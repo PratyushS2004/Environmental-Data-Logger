@@ -1,0 +1,9 @@
+PASS Flash_ReadStatus
+PASS MockFlashRead
+PASS MockFlashReadWrap
+PASS FlashReadBoundary
+PASS FlashReadRejectsAddress0x800000
+PASS FlashReadRejectsAddress0x800001
+PASS erase_rejects_unaligned_0x1001
+PASS erase_rejects_capacity_0x800000
+PASS erase_rejects_null_handler
