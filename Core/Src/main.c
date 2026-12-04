@@ -910,6 +910,25 @@ void Flash_Yield(void)
     }
 }
 
+/*
+ * Overrides the BME280 driver's weak BME280_Yield. While SensorTask
+ * waits for a forced measurement (up to 9.3 ms), sleep one tick
+ * between status polls instead of HAL_Delay's busy-wait, so Idle
+ * and StorageTask get the CPU. Before osKernelStart, keep the
+ * driver's ~1 ms delay.
+ */
+void BME280_Yield(void)
+{
+    if (xTaskGetSchedulerState() == taskSCHEDULER_RUNNING)
+    {
+        vTaskDelay(1);
+    }
+    else
+    {
+        HAL_Delay(1);
+    }
+}
+
 /* USER CODE END 4 */
 
 /* USER CODE BEGIN Header_StartSensorTask */
