@@ -910,6 +910,25 @@ void Flash_Yield(void)
     }
 }
 
+/*
+ * Overrides the BME280 driver's weak BME280_Yield. While SensorTask
+ * waits for a forced measurement (up to 9.3 ms), sleep one tick
+ * between status polls instead of HAL_Delay's busy-wait, so Idle
+ * and StorageTask get the CPU. Before osKernelStart, keep the
+ * driver's ~1 ms delay.
+ */
+void BME280_Yield(void)
+{
+    if (xTaskGetSchedulerState() == taskSCHEDULER_RUNNING)
+    {
+        vTaskDelay(1);
+    }
+    else
+    {
+        HAL_Delay(1);
+    }
+}
+
 /* USER CODE END 4 */
 
 /* USER CODE BEGIN Header_StartSensorTask */
@@ -926,6 +945,8 @@ void StartSensorTask(void *argument)
   uint32_t dropped = 0;
   uint32_t stack_report_count = 0;
   TickType_t last_wake = xTaskGetTickCount();
+  TickType_t report_tick = last_wake;
+  uint32_t report_idle = idle_ticks;
   const TickType_t period = pdMS_TO_TICKS(250);
 
   /* Infinite loop */
@@ -1080,6 +1101,23 @@ void StartSensorTask(void *argument)
             Test_Print(" storage_free=0x");
             Test_PrintHex32(osThreadGetStackSpace(StorageTaskHandle));
             Test_Print("\r\n");
+
+            /*
+             * Idle ticks over the same 10 s window, next to the
+             * window length, so the ratio is the free CPU share.
+             * Read both counters together, then print.
+             */
+            TickType_t now_tick = xTaskGetTickCount();
+            uint32_t now_idle = idle_ticks;
+
+            Test_Print("IDLE idle_ticks=0x");
+            Test_PrintHex32(now_idle - report_idle);
+            Test_Print(" window_ticks=0x");
+            Test_PrintHex32((uint32_t)(now_tick - report_tick));
+            Test_Print("\r\n");
+
+            report_tick = now_tick;
+            report_idle = now_idle;
         }
   }
   /* USER CODE END 5 */
@@ -1138,11 +1176,13 @@ void StartStorageTask(void *argument)
                 (ahead_sector * W25Q64_SECTOR_SIZE);
 
             uint32_t erase_start = HAL_GetTick();
+            uint32_t idle_start = idle_ticks;
 
             HAL_StatusTypeDef erase_status =
                 Flash_SectorErase(ahead_address, &hspi1);
 
             uint32_t erase_elapsed = HAL_GetTick() - erase_start;
+            uint32_t erase_idle = idle_ticks - idle_start;
 
             Test_Print("ERASE AHEAD address=0x");
             Test_PrintHex32(ahead_address);
@@ -1150,6 +1190,8 @@ void StartStorageTask(void *argument)
             Test_PrintHex32((uint32_t)erase_status);
             Test_Print(" elapsed_ticks=0x");
             Test_PrintHex32(erase_elapsed);
+            Test_Print(" idle_ticks=0x");
+            Test_PrintHex32(erase_idle);
             Test_Print("\r\n");
 
             if (erase_status != HAL_OK)

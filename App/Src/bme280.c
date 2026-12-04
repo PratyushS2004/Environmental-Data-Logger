@@ -120,12 +120,18 @@ static HAL_StatusTypeDef BME280_TriggerMeasurement(I2C_HandleTypeDef* handler)
     return BME280_WriteReg(handler, BME280_CTRL_MEAS_ADDR, 0x25);
 }
 
+/* Default: wait about 1 ms between polls. A strong BME280_Yield elsewhere replaces this. */
+__attribute__((weak)) void BME280_Yield(void)
+{
+    HAL_Delay(1);
+}
+
 static HAL_StatusTypeDef BME280_WaitForMeasurement(I2C_HandleTypeDef* handler){
     uint32_t start = HAL_GetTick();
     uint8_t status_val;
 
     /* Give the sensor time to enter measuring state. */
-    HAL_Delay(1);
+    BME280_Yield();
 
     while (1){
         HAL_StatusTypeDef status = BME280_Read(handler, BME280_STATUS_ADDR, &status_val, 1);
@@ -143,7 +149,7 @@ static HAL_StatusTypeDef BME280_WaitForMeasurement(I2C_HandleTypeDef* handler){
             return HAL_TIMEOUT;
         }
 
-        HAL_Delay(1);
+        BME280_Yield();
     }
 }
 

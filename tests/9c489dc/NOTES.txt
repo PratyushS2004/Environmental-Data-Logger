@@ -1,0 +1,42 @@
+BME280 measurement wait yields the CPU, firmware at 9c489dc (same
+source as the build that produced bme280-yield.log). Captured
+2026-12-04. The log was provisioned blank first with a PROVISION_LOG=1
+build (not in this log). Line 1-2 start with stale bytes from the
+previous session; the run starts at the RECOVERY line. No edits.
+
+Change: BME280_WaitForMeasurement called HAL_Delay(1) between status
+polls (busy-wait). It now calls BME280_Yield: weak default HAL_Delay(1)
+in bme280.c, strong override in main.c with vTaskDelay(1) while the
+scheduler runs. nm shows BME280_Yield as T (strong) in the ELF.
+
+Whole-log check after the RECOVERY line (awk): 599 appends, seq 0 to
+0x256, slot == seq for every one, no seq gaps, no DROP/SKIP/FAULT,
+all SAMPLE tick deltas exactly 0xFA (vTaskDelayUntil keeps the period
+although SensorTask now blocks mid-cycle).
+
+Idle per full 10 s window (window_ticks 0x2710):
+  a543a07 (HAL_Delay):  0x23BE = 9150
+  9c489dc (yield):      0x24FE = 9470   predicted ~9520
+Gain 320 ticks per window = 8 ms per sample, confirming the HAL_Delay
+busy-wait as the main cost found in tests/a543a07.
+Left: 50 ticks per window (1.3 ms per cycle) short of the prediction.
+Leading guess, unproven: after the last status poll the 8-byte data
+read (~1 ms at 100 kHz), compensation, CRC and snprintf run straight
+into the SAMPLE print with no block, so the tick sample sees them.
+The status polls (one short I2C read per tick, then block) are not
+seen by the tick sample, by design of the method.
+
+Erase-ahead:
+  0x007FB000  elapsed_ticks 0x35  idle_ticks 0x35
+  0x007FC000  elapsed_ticks 0x35  idle_ticks 0x35
+Windows holding an erase: idle 0x24F6, 8 below the usual, same as at
+a543a07 (cost of printing the ERASE AHEAD line).
+
+STACK: sensor_free 0x518 unchanged. storage_free 0x274 for the whole
+run; the late 28 B step seen at f2ba10c, 46e9126 and a543a07 did not
+occur this time (one run, no conclusion).
+
+Firmware build: zero warnings, 46,348 B flash, 21,160 B RAM.
+
+Not proven: the source of the remaining 1.3 ms per cycle; whether the
+Flash_WaitBusy yield changes erase time.

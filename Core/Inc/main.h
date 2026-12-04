@@ -53,6 +53,8 @@ extern "C" {
 
 /* Exported constants --------------------------------------------------------*/
 /* USER CODE BEGIN EC */
+/* Ticks the tick hook found Idle running (freertos.c). */
+extern volatile uint32_t idle_ticks;
 
 /* USER CODE END EC */
 
