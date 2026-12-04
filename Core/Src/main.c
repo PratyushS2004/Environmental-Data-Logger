@@ -895,6 +895,20 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+/*
+ * Overrides the driver's weak Flash_Yield. While a task waits on
+ * the flash (erase ~50 ms), sleep one tick between status polls
+ * so lower-priority tasks and Idle get the CPU. Before
+ * osKernelStart (boot erase in main) there is no task to block,
+ * so fall back to plain polling.
+ */
+void Flash_Yield(void)
+{
+    if (xTaskGetSchedulerState() == taskSCHEDULER_RUNNING)
+    {
+        vTaskDelay(1);
+    }
+}
 
 /* USER CODE END 4 */
 

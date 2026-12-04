@@ -13,6 +13,13 @@
 #define FLASH_CMD_SECTOR_ERASE   0x20
 #define FLASH_STATUS_WEL        (1U << 1)
 
+/*
+ * Called by Flash_WaitBusy between status polls while the chip is
+ * busy. The driver's default is weak and does nothing; the
+ * application overrides it to give the CPU away (an RTOS delay).
+ */
+void Flash_Yield(void);
+
 HAL_StatusTypeDef Flash_ReadStatus(uint8_t *status, SPI_HandleTypeDef *handler);
 HAL_StatusTypeDef Flash_WaitBusy(uint32_t timeout_ms, SPI_HandleTypeDef *handler);
 HAL_StatusTypeDef Flash_WriteEnable(SPI_HandleTypeDef *handler);
