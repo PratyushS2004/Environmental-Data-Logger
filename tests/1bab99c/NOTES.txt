@@ -1,0 +1,112 @@
+Host tests of the wraparound recovery scan, source at 1bab99c with no
+changes, 2026-12-03. Run on a PC (gcc 16.1.0, MSYS2), no hardware.
+Test file: tests/scan_host/test_recovery_scan.c. The build line is at
+its top.
+
+The firmware Debug build of the same source (arm-none-eabi-gcc 14.3.1)
+was clean before the commit: no warnings, 45,228 B flash, 21,160 B RAM.
+
+Background: the log is moving from "fill once, then stop" to a circular
+log. When the append slot moves into a new sector, StorageTask will
+erase the next sector before writing (erase one sector ahead), so a
+healthy chip always has a blank sector ahead of the newest data. The
+scan finds the newest record by highest VALID seq, appends at the first
+BLANK slot after it (skipping CORRUPT, wrapping from the last slot to
+slot 0), and returns the sector after the append slot's sector, which
+main() will erase again at boot.
+
+The tests use 8 slots as 4 sectors of 2: S0 = slots 0-1, S1 = 2-3,
+S2 = 4-5, S3 = 6-7. In the table, a number is a VALID record with that
+seq, C is CORRUPT, B is BLANK. Every test checks all four outputs.
+
+  #   Slots 0-7                  Status    Append  next_seq  Erase
+  1   B B B B B B B B            OK        0       0         S1
+  2   0 1 2 3 4 B B B            OK        5       5         S3
+  3a  9 10 B B 5 6 7 8           OK        2       11        S2
+  3b  B B 10 11 12 13 14 15      OK        0       16        S1
+  4   0 1 2 3 C B B B            OK        5       4         S3
+  5   B 1 2 3 4 5 B B            OK        6       6         S0
+  6   C B B B 4 5 C C            OK        1       6         S1
+  7   C C B B B B B B            OK        2       0         S2
+  8   10 11 C 13 6 7 8 9         NO_BLANK  none    0         none
+  9   as 2, read fails at slot 3 IO_ERROR  none    0         none
+  10  C then B, classifier says
+      every slot is BLANK        OK        0       0         S1
+  11  all B, classifier says
+      every slot is CORRUPT      NO_BLANK  none    0         none
+  12  slots_per_sector = 0       BAD_ARG   none    0         none
+  13  slots_per_sector = 3       BAD_ARG   none    0         none
+  14  slots_per_sector = 8       BAD_ARG   none    0         none
+
+Tests 1-7 are states the firmware can reach. Each was traced forward
+from a fresh chip under the erase-ahead rule. For example, 6 is torn
+writes at 6, then 7 (the boot erase clears S1), then 0. Test 8 cannot
+happen on a healthy chip: no blank slot means bad wiring or a bad chip,
+so the scan reports an error and erases nothing.
+
+What each test catches:
+- 1: erase_sector set even when there is no data.
+- 2: erase_sector from the append slot's sector, not append_slot + 1
+  (slot 5 is the second slot of S2).
+- 3a: newest by highest seq, not the last VALID in slot order.
+- 3b: append slot wrapping from slot 7 to slot 0. Seqs differ from slot
+  numbers so a slot/seq mix-up cannot pass.
+- 4: a torn record is skipped, and its seq is reused.
+- 5: an interrupted erase of S0. The record left in slot 1 is the oldest
+  data, and S0 is erased again.
+- 6: CORRUPT slots still skipped after the wrap to slot 0.
+- 7: next_seq 0 when no VALID record exists (needs a have-valid flag).
+- 8, 9: no usable values on an error, even after VALID records were
+  read. 9 fails partway through, after seqs 0-2.
+- 10, 11: the scan trusts the classifier, not the raw bytes.
+- 12-14: slots_per_sector must be nonzero, divide slot_count, and give
+  at least 2 sectors.
+
+host-tests.log: the run at 1bab99c. All 14 pass, exit code 0.
+
+Run against the old linear scan (562af68, before the rewrite):
+predicted that 9 and 11 pass and the rest fail on erase_sector. The
+pass/fail list matched, but 8 failed on next_seq (10, from the last
+VALID record in slot order), not erase_sector. 3b, 5 and 6 also had
+wrong next_seq, and 5 a wrong append slot. That run was before the
+test file moved, so it is not saved as a log.
+
+Predicted for the new scan: all pass. Matches.
+
+mutations.log: each mutation applied with sed to a copy of the scan,
+at 1bab99c. Predictions were written before the run.
+
+  Mutation                                Predicted   Failed
+  M1  drop the wrap, start and loop       3b, 6       3b, 6
+  M1b drop the wrap in the loop only      (not made)  6
+  M2  start pass 2 at newest_slot         none        none
+  M3  last VALID in slot order            3a          3a
+  M4  no have_valid flag                  7           1, 7, 10
+  M5  erase_sector = append_slot + 1      2           2, 3a, 4, 5, 6, 7
+  M6  write result during pass 1          9           8, 9
+
+- M2 is an equivalent mutation, not a gap in the tests: pass 2 stops
+  only on BLANK, and the newest slot is always VALID, so starting there
+  costs one extra read and gives the same answer.
+- M4: with no flag, the search on an empty chip starts at slot 1, so
+  1 and 10 fail on append_slot too.
+- M5 is right only when the append slot is 0 (0 + 1 = S1 by luck),
+  which is why 1, 3b and 10 still pass.
+- M6: 8 leaks the same way as 9, because VALID records were read before
+  NO_BLANK was returned.
+- M1b: only test 6 guards the wrap inside the pass 2 loop. In 3b the
+  search starts at slot 0, so the loop never has to wrap.
+
+What it does not show:
+- Anything on hardware. The firmware still ignores erase_sector, and
+  StorageTask has no erase-ahead yet. The scan's boot time over 1024
+  real slots is not measured. Pass 1 reads every slot; the old scan
+  stopped at the first blank.
+- The real classifier. These tests use a fake one (all 0xFF is BLANK,
+  byte 15 == 0xA5 is VALID). SensorRecord_Classify was tested on the
+  board earlier.
+- Seq wrapping past 0xFFFFFFFF. Not handled. At 4 samples a second
+  that takes about 34 years.
+- Two VALID records with the same seq. This should not happen. If it
+  did, the one in the lower slot would win, because the comparison is
+  a strict greater-than. No test covers it.
