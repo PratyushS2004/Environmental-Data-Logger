@@ -1101,10 +1101,49 @@ void StartStorageTask(void *argument)
         }
         
         append_slot++;
-        if(append_slot >= FLASH_LOG_SLOT_COUNT){
-            Test_Print(
-                "LOGGER FAULT: LOGGER FULL, WRITES STOPPED.\r\n");
-            while (1) { vTaskSuspend(NULL); }
+        if (append_slot >= FLASH_LOG_SLOT_COUNT)
+        {
+            append_slot = 0U;
+        }
+
+        /*
+         * Erase-ahead. When the append slot crosses into a new
+         * sector, erase the sector after it, so one blank sector
+         * always sits ahead of the newest record. The new sector
+         * itself is already blank: it was erased one sector ago,
+         * or at boot. The erase takes ~50 ms (400 ms max); the
+         * 4-deep queue holds 1 s of samples, so none are lost.
+         */
+        if ((append_slot % FLASH_LOG_SLOTS_PER_SECTOR) == 0U)
+        {
+            uint32_t ahead_sector =
+                ((append_slot / FLASH_LOG_SLOTS_PER_SECTOR) + 1U) %
+                (FLASH_LOG_SLOT_COUNT / FLASH_LOG_SLOTS_PER_SECTOR);
+
+            uint32_t ahead_address = FLASH_LOG_BASE_ADDRESS +
+                (ahead_sector * W25Q64_SECTOR_SIZE);
+
+            uint32_t erase_start = HAL_GetTick();
+
+            HAL_StatusTypeDef erase_status =
+                Flash_SectorErase(ahead_address, &hspi1);
+
+            uint32_t erase_elapsed = HAL_GetTick() - erase_start;
+
+            Test_Print("ERASE AHEAD address=0x");
+            Test_PrintHex32(ahead_address);
+            Test_Print(" status=0x");
+            Test_PrintHex32((uint32_t)erase_status);
+            Test_Print(" elapsed_ticks=0x");
+            Test_PrintHex32(erase_elapsed);
+            Test_Print("\r\n");
+
+            if (erase_status != HAL_OK)
+            {
+                Test_Print(
+                    "LOGGER FAULT: ERASE AHEAD FAILED, WRITES STOPPED.\r\n");
+                while (1) { vTaskSuspend(NULL); }
+            }
         }
   }
   /* USER CODE END StartStorageTask */
