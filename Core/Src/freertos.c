@@ -53,7 +53,30 @@ extern UART_HandleTypeDef huart2;
 /* USER CODE END FunctionPrototypes */
 
 /* Hook prototypes */
+void vApplicationTickHook(void);
 void vApplicationStackOverflowHook(xTaskHandle xTask, signed char *pcTaskName);
+
+/* USER CODE BEGIN 3 */
+/*
+ * Idle time, sampled once per tick. The hook runs inside the tick
+ * interrupt before the scheduler switches, so the current task is
+ * the one the tick interrupted. If that was Idle, count the tick.
+ * Units are ticks (1 ms). It is a sample, not a measurement: a task
+ * that runs briefly and then blocks before the next tick is never
+ * seen, so short bursts of work read as idle.
+ * Only this ISR writes the counter. A 32-bit aligned read is atomic
+ * on the Cortex-M4, so tasks read it without a lock.
+ */
+volatile uint32_t idle_ticks = 0U;
+
+void vApplicationTickHook( void )
+{
+    if (xTaskGetCurrentTaskHandle() == xTaskGetIdleTaskHandle())
+    {
+        idle_ticks++;
+    }
+}
+/* USER CODE END 3 */
 
 /* USER CODE BEGIN 4 */
 void vApplicationStackOverflowHook(xTaskHandle xTask, signed char *pcTaskName)
