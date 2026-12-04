@@ -1,0 +1,58 @@
+# git rev-parse --short HEAD: 1bab99c
+# Each mutation is applied with sed to a copy of recovery_scan.c. The source is not changed.
+
+=== M1: drop the wrap, in start and in the loop
+<     uint32_t start = have_valid ? (newest_slot + 1U) % slot_count : 0U;
+>     uint32_t start = have_valid ? newest_slot + 1U : 0U;
+<         uint32_t slot = (start + step) % slot_count;
+>         uint32_t slot = start + step; if (slot >= slot_count) break;
+3b wrap, append 7 to 0: FAIL (status=1 slot=-1 next_seq=0 erase_sector=-1)
+6 corrupt run across wrap: FAIL (status=1 slot=-1 next_seq=0 erase_sector=-1)
+Overall: FAIL
+
+=== M1b: drop the wrap in the pass 2 loop only
+<         uint32_t slot = (start + step) % slot_count;
+>         uint32_t slot = start + step; if (slot >= slot_count) break;
+6 corrupt run across wrap: FAIL (status=1 slot=-1 next_seq=0 erase_sector=-1)
+Overall: FAIL
+
+=== M2: start pass 2 at newest_slot, not the slot after
+<     uint32_t start = have_valid ? (newest_slot + 1U) % slot_count : 0U;
+>     uint32_t start = have_valid ? newest_slot : 0U;
+Overall: PASS
+
+=== M3: take the last VALID in slot order, not the highest seq
+<             if (!have_valid || record.seq > newest_seq) {
+>             if (1) {
+3a wrap, newest in S0: FAIL (status=0 slot=2 next_seq=9 erase_sector=2)
+Overall: FAIL
+
+=== M4: no have_valid flag
+<             if (!have_valid || record.seq > newest_seq) {
+>             if (record.seq >= newest_seq) {
+<     uint32_t start = have_valid ? (newest_slot + 1U) % slot_count : 0U;
+>     uint32_t start = (newest_slot + 1U) % slot_count;
+<     result->next_seq = have_valid ? newest_seq + 1U : 0U;
+>     result->next_seq = newest_seq + 1U;
+1 all blank: FAIL (status=0 slot=1 next_seq=1 erase_sector=1)
+7 no valid: FAIL (status=0 slot=2 next_seq=1 erase_sector=2)
+10 classifier says blank for nonblank bytes: FAIL (status=0 slot=1 next_seq=1 erase_sector=1)
+Overall: FAIL
+
+=== M5: erase_sector = append_slot + 1
+<     result->erase_sector = (append_slot / config->slots_per_sector + 1U) % sector_count;
+>     result->erase_sector = append_slot + 1U;
+2 first pass: FAIL (status=0 slot=5 next_seq=5 erase_sector=6)
+3a wrap, newest in S0: FAIL (status=0 slot=2 next_seq=11 erase_sector=3)
+4 torn write: FAIL (status=0 slot=5 next_seq=4 erase_sector=6)
+5 half-erase: FAIL (status=0 slot=6 next_seq=6 erase_sector=7)
+6 corrupt run across wrap: FAIL (status=0 slot=1 next_seq=6 erase_sector=2)
+7 no valid: FAIL (status=0 slot=2 next_seq=0 erase_sector=3)
+Overall: FAIL
+
+=== M6: write result during pass 1
+<                 have_valid = 1U;
+>                 have_valid = 1U; result->append_slot = slot + 1U; result->next_seq = newest_seq + 1U;
+8 no blank: FAIL (status=1 slot=4 next_seq=14 erase_sector=-1)
+9 read failure: FAIL (status=2 slot=3 next_seq=3 erase_sector=-1)
+Overall: FAIL

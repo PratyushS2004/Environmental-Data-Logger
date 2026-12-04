@@ -1,0 +1,20 @@
+# git rev-parse --short HEAD: 1bab99c
+# gcc.exe (Rev3, Built by MSYS2 project) 16.1.0
+# gcc -std=c11 -Wall -Wextra -Werror -I ../../App/Inc test_recovery_scan.c ../../App/Src/recovery_scan.c -o test.exe
+1 all blank: PASS (status=0 slot=0 next_seq=0 erase_sector=1)
+2 first pass: PASS (status=0 slot=5 next_seq=5 erase_sector=3)
+3a wrap, newest in S0: PASS (status=0 slot=2 next_seq=11 erase_sector=2)
+3b wrap, append 7 to 0: PASS (status=0 slot=0 next_seq=16 erase_sector=1)
+4 torn write: PASS (status=0 slot=5 next_seq=4 erase_sector=3)
+5 half-erase: PASS (status=0 slot=6 next_seq=6 erase_sector=0)
+6 corrupt run across wrap: PASS (status=0 slot=1 next_seq=6 erase_sector=1)
+7 no valid: PASS (status=0 slot=2 next_seq=0 erase_sector=2)
+8 no blank: PASS (status=1 slot=-1 next_seq=0 erase_sector=-1)
+9 read failure: PASS (status=2 slot=-1 next_seq=0 erase_sector=-1)
+10 classifier says blank for nonblank bytes: PASS (status=0 slot=0 next_seq=0 erase_sector=1)
+11 classifier says corrupt for blank bytes: PASS (status=1 slot=-1 next_seq=0 erase_sector=-1)
+12 slots_per_sector zero: PASS (status=3 slot=-1 next_seq=0 erase_sector=-1)
+13 slots_per_sector does not divide 8: PASS (status=3 slot=-1 next_seq=0 erase_sector=-1)
+14 only one sector: PASS (status=3 slot=-1 next_seq=0 erase_sector=-1)
+Overall: PASS
+# exit=0

@@ -1,0 +1,15 @@
+Boot erase on hardware, firmware at b96ff38 (main.c identical to the
+build that produced boot-erase.log). Captured 2026-12-03.
+
+boot-erase.log, in order:
+1. Chip full from the old fill-once firmware. Scan returned
+   SCAN_NO_BLANK, append_slot and erase_sector 0xFFFFFFFF, scan took
+   0xFB ticks. WRITES DISABLED, no BOOT ERASE line: chip untouched.
+2. PROVISION_LOG=1 build erased and verified the 4 log sectors.
+3. Normal build on the blank log: SCAN_OK, append_slot 0, next_seq 0,
+   erase_sector 1, scan 0x7E ticks. BOOT ERASE address=0x007FA000
+   status=0 in 0x32 ticks (datasheet typical 45 ms). 47 appends with
+   slot == seq, no DROP, STACK 0x528 / 0x28C unchanged.
+
+Not proven here: the boot erase only cleared an already blank sector.
+Erasing a sector that holds records needs erase-ahead and a wrap.

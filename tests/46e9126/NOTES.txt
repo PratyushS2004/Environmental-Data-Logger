@@ -1,0 +1,39 @@
+Flash_WaitBusy yield on hardware, firmware at 46e9126 (same source as
+the build that produced flash-yield.log). Captured 2026-12-03. The log
+was provisioned blank first with a PROVISION_LOG=1 build (not in this
+log). NUL bytes before the first RECOVERY line were stripped with
+tr -d '\000'; no other edits.
+
+The PuTTY log was stopped by accident after about 124 s. The board
+kept logging and was then reset; none of that is in the log.
+
+Boot, blank log: SCAN_OK append_slot 0, next_seq 0, erase_sector 1,
+scan 0x7D ticks. BOOT ERASE 0x007FA000 status 0 in 0x33 ticks. This
+erase runs before osKernelStart, so Flash_Yield does nothing and it
+still polls.
+
+ERASE AHEAD after slot 0xFF: 0x007FB000 status 0 in 0x32 ticks. This
+erase runs in StorageTask and sleeps one tick per poll. The only
+erase-ahead in the run (496 appends cross one sector boundary).
+
+Whole-log check (awk over SAMPLE and APPEND VERIFIED lines):
+496 appends, slot == seq for every one, no seq gaps, no DROP,
+all 495 SAMPLE tick deltas exactly 0xFA, including across the erase.
+
+STACK: sensor_free 0x528 unchanged. storage_free 0x27C for the first
+four STACK lines, then 0x260 from line 410 on (28 B deeper), before
+the erase-ahead at line 525. Every append's page program also goes
+through Flash_Yield, so the new frames ran from the first append; the
+late drop points to an occasional event on top of that path (guess:
+an interrupt landing there, unproven). Same 28 B late step as the
+normal run in tests/f2ba10c.
+
+Firmware build: zero warnings, 45,976 B flash, 21,160 B RAM.
+Flash_Yield in the ELF is the strong one from main.c (T at
+0x0800862c, calls xTaskGetSchedulerState then vTaskDelay(1)).
+Host tests (flash-host-tests.log): 9 PASS, 0 FAIL, built without
+FreeRTOS headers, using the weak empty default.
+
+Not proven: that Idle actually runs during an erase (no idle counter),
+and whether the yield changes erase time (one erase each, 1 tick
+apart, within normal variation).

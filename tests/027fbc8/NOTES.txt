@@ -1,0 +1,33 @@
+Wraparound on hardware, firmware at 027fbc8 (main.c identical to the build
+that produced wraparound.log). Captured 2026-12-03. The log was
+provisioned blank first with a PROVISION_LOG=1 build (not in this log).
+Leading NUL bytes before the first RECOVERY line were removed by hand;
+no other edits.
+
+Boot 1, blank log: SCAN_OK append_slot 0, next_seq 0, erase_sector 1,
+scan 0x7E ticks. BOOT ERASE 0x007FA000 in 0x31 ticks.
+
+ERASE AHEAD lines, each right after the last slot of a sector:
+  after slot 0x0FF: 0x007FB000 (sector 2, blank)
+  after slot 0x1FF: 0x007FC000 (sector 3, blank)
+  after slot 0x2FF: 0x007F9000 (sector 0, seqs 0-255 destroyed)
+  after slot 0x3FF: 0x007FA000 (sector 1, seqs 256-511 destroyed)
+All status 0, 0x32 ticks. seq 0x400 then went to slot 0x000.
+
+Reset after slot 0x0D (seq 0x40D). Boot 2, wrapped log: SCAN_OK
+append_slot 0xE, next_seq 0x40E, erase_sector 1, scan 0x7E ticks.
+BOOT ERASE 0x007FA000 in 0x31 ticks. Appends resumed at slot 0xE,
+seq 0x40E.
+
+Whole-log check (awk over SAMPLE and APPEND VERIFIED lines):
+1038 + 53 appends, slot == seq mod 1024 for every one, no seq gaps,
+no DROP, every SAMPLE tick delta exactly 0xFA within each boot.
+Slots 0x00-0x42 held first-lap records and each passed the
+destination blank check after the wrap, so the sector 0 erase did
+clear real data.
+
+STACK: sensor_free 0x528 unchanged, storage_free 0x27C (0x28C at
+b96ff38), 16 B deeper from the erase-ahead call path.
+
+Not proven: a reset during an erase-ahead, the case the boot erase
+exists for.

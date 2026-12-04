@@ -62,6 +62,11 @@ HAL_StatusTypeDef Flash_ReadStatus(uint8_t *status, SPI_HandleTypeDef *handler){
     return result;
 }
 
+/* Default: keep polling. A strong Flash_Yield elsewhere replaces this. */
+__attribute__((weak)) void Flash_Yield(void)
+{
+}
+
 HAL_StatusTypeDef Flash_WaitBusy(uint32_t timeout_ms, SPI_HandleTypeDef *handler){
     uint32_t start = HAL_GetTick();
     uint8_t status;
@@ -83,6 +88,8 @@ HAL_StatusTypeDef Flash_WaitBusy(uint32_t timeout_ms, SPI_HandleTypeDef *handler
         {
             return HAL_TIMEOUT;
         }
+
+        Flash_Yield();
     }
 }
 

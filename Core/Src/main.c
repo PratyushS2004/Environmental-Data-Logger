@@ -273,8 +273,8 @@ static const char *RecoveryStatusName(ScanStatus status)
         case SCAN_OK:
             return "SCAN_OK";
 
-        case SCAN_FULL:
-            return "SCAN_FULL";
+        case SCAN_NO_BLANK:
+            return "SCAN_NO_BLANK";
 
         case SCAN_IO_ERROR:
             return "SCAN_IO_ERROR";
@@ -484,7 +484,8 @@ int main(void)
       .classify = SensorRecord_Classify,
       .context = &hspi1,
       .base_address = FLASH_LOG_BASE_ADDRESS,
-      .slot_count = FLASH_LOG_SLOT_COUNT
+      .slot_count = FLASH_LOG_SLOT_COUNT,
+      .slots_per_sector = FLASH_LOG_SLOTS_PER_SECTOR
   };
 
   uint32_t recovery_start = HAL_GetTick();
@@ -503,6 +504,9 @@ int main(void)
 
   Test_Print(" next_seq=0x");
   Test_PrintHex32(recovery_result.next_seq);
+
+  Test_Print(" erase_sector=0x");
+  Test_PrintHex32(recovery_result.erase_sector);
 
   Test_Print(" elapsed_ticks=0x");
   Test_PrintHex32(recovery_elapsed);
@@ -524,9 +528,9 @@ int main(void)
           }
           break;
 
-      case SCAN_FULL:
+      case SCAN_NO_BLANK:
           Test_Print(
-              "RECOVERY FULL. WRITES DISABLED.\r\n");
+              "RECOVERY NO BLANK SLOT. WRITES DISABLED.\r\n");
           break;
 
       case SCAN_IO_ERROR:
@@ -553,6 +557,44 @@ if ((recovery_status == SCAN_OK) &&
     uint8_t calib_2[Block_2_Length];
 
     HAL_StatusTypeDef sensor_status;
+
+    /*
+     * Boot erase. A reset can land in the middle of an erase-ahead,
+     * leaving that sector half erased. The scan cannot tell a half
+     * erased sector from a good one, so erase it again every boot.
+     * This runs before osKernelInitialize: HAL_GetTick (TIM6) still
+     * works here, and Flash_WaitBusy depends on it.
+     */
+    if (recovery_result.erase_sector >=
+        (FLASH_LOG_SLOT_COUNT / FLASH_LOG_SLOTS_PER_SECTOR))
+    {
+        Test_Print("BOOT ERASE FAULT. INVALID SECTOR. LOGGER STOPPED.\r\n");
+        while (1) { HAL_Delay(1000); }
+    }
+
+    uint32_t erase_address = FLASH_LOG_BASE_ADDRESS +
+        (recovery_result.erase_sector * W25Q64_SECTOR_SIZE);
+
+    uint32_t erase_start = HAL_GetTick();
+
+    HAL_StatusTypeDef erase_status =
+        Flash_SectorErase(erase_address, &hspi1);
+
+    uint32_t erase_elapsed = HAL_GetTick() - erase_start;
+
+    Test_Print("BOOT ERASE address=0x");
+    Test_PrintHex32(erase_address);
+    Test_Print(" status=0x");
+    Test_PrintHex32((uint32_t)erase_status);
+    Test_Print(" elapsed_ticks=0x");
+    Test_PrintHex32(erase_elapsed);
+    Test_Print("\r\n");
+
+    if (erase_status != HAL_OK)
+    {
+        Test_Print("BOOT ERASE FAULT. LOGGER STOPPED.\r\n");
+        while (1) { HAL_Delay(1000); }
+    }
 
     sensor_status = BME280_Configure(&hi2c1);
 
@@ -853,6 +895,20 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+/*
+ * Overrides the driver's weak Flash_Yield. While a task waits on
+ * the flash (erase ~50 ms), sleep one tick between status polls
+ * so lower-priority tasks and Idle get the CPU. Before
+ * osKernelStart (boot erase in main) there is no task to block,
+ * so fall back to plain polling.
+ */
+void Flash_Yield(void)
+{
+    if (xTaskGetSchedulerState() == taskSCHEDULER_RUNNING)
+    {
+        vTaskDelay(1);
+    }
+}
 
 /* USER CODE END 4 */
 
@@ -1047,8 +1103,8 @@ void StartStorageTask(void *argument)
     osMessageQueueGet(recordQueueHandle, &record, NULL, osWaitForever);
      /*
          * Logger_AppendRecord performs the destination blank
-         * check, one program attempt, readback classification,
-         * and exact byte comparison.
+         * check, one program attempt, a readback, and an exact
+         * byte comparison with the record it programmed.
          */
         if (Logger_AppendRecord(
             append_slot, &record, &hspi1) != HAL_OK)
@@ -1059,10 +1115,49 @@ void StartStorageTask(void *argument)
         }
         
         append_slot++;
-        if(append_slot >= FLASH_LOG_SLOT_COUNT){
-            Test_Print(
-                "LOGGER FAULT: LOGGER FULL, WRITES STOPPED.\r\n");
-            while (1) { vTaskSuspend(NULL); }
+        if (append_slot >= FLASH_LOG_SLOT_COUNT)
+        {
+            append_slot = 0U;
+        }
+
+        /*
+         * Erase-ahead. When the append slot crosses into a new
+         * sector, erase the sector after it, so one blank sector
+         * always sits ahead of the newest record. The new sector
+         * itself is already blank: it was erased one sector ago,
+         * or at boot. The erase takes ~50 ms (400 ms max); the
+         * 4-deep queue holds 1 s of samples, so none are lost.
+         */
+        if ((append_slot % FLASH_LOG_SLOTS_PER_SECTOR) == 0U)
+        {
+            uint32_t ahead_sector =
+                ((append_slot / FLASH_LOG_SLOTS_PER_SECTOR) + 1U) %
+                (FLASH_LOG_SLOT_COUNT / FLASH_LOG_SLOTS_PER_SECTOR);
+
+            uint32_t ahead_address = FLASH_LOG_BASE_ADDRESS +
+                (ahead_sector * W25Q64_SECTOR_SIZE);
+
+            uint32_t erase_start = HAL_GetTick();
+
+            HAL_StatusTypeDef erase_status =
+                Flash_SectorErase(ahead_address, &hspi1);
+
+            uint32_t erase_elapsed = HAL_GetTick() - erase_start;
+
+            Test_Print("ERASE AHEAD address=0x");
+            Test_PrintHex32(ahead_address);
+            Test_Print(" status=0x");
+            Test_PrintHex32((uint32_t)erase_status);
+            Test_Print(" elapsed_ticks=0x");
+            Test_PrintHex32(erase_elapsed);
+            Test_Print("\r\n");
+
+            if (erase_status != HAL_OK)
+            {
+                Test_Print(
+                    "LOGGER FAULT: ERASE AHEAD FAILED, WRITES STOPPED.\r\n");
+                while (1) { vTaskSuspend(NULL); }
+            }
         }
   }
   /* USER CODE END StartStorageTask */
