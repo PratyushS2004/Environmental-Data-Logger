@@ -948,6 +948,53 @@ void BME280_Yield(void)
     }
 }
 
+static TaskHandle_t volatile flash_dma_waiter = NULL;
+
+void Flash_TxBegin(void)
+{
+    if (xTaskGetSchedulerState() == taskSCHEDULER_RUNNING)
+    {
+        ulTaskNotifyTake(pdTRUE, 0);
+
+        flash_dma_waiter = xTaskGetCurrentTaskHandle();
+    }
+    
+}
+
+HAL_StatusTypeDef Flash_TxWait(SPI_HandleTypeDef *handler, uint32_t timeout_ms)
+{
+    if(flash_dma_waiter == NULL){
+        return Flash_TxPoll(handler, timeout_ms);
+    }
+
+    uint32_t notified = ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(timeout_ms));
+    flash_dma_waiter = NULL;
+ 
+    if(notified == 0){
+        return HAL_TIMEOUT;
+    }
+
+    return HAL_OK;
+
+}
+
+void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi){
+    if(hspi->Instance == SPI1 && flash_dma_waiter != NULL){
+        BaseType_t woken = pdFALSE;
+        vTaskNotifyGiveFromISR(flash_dma_waiter, &woken);
+        flash_dma_waiter = NULL;
+        portYIELD_FROM_ISR(woken);
+    }
+}
+
+void HAL_SPI_ErrorCallback(SPI_HandleTypeDef *hspi){
+    if(hspi->Instance == SPI1 && flash_dma_waiter != NULL){
+        BaseType_t woken = pdFALSE;
+        vTaskNotifyGiveFromISR(flash_dma_waiter, &woken);
+        flash_dma_waiter = NULL;
+        portYIELD_FROM_ISR(woken);
+    }
+}
 /* USER CODE END 4 */
 
 /* USER CODE BEGIN Header_StartSensorTask */
