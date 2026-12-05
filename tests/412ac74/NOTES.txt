@@ -1,0 +1,31 @@
+Page program payload over DMA with the polling wait, firmware at
+412ac74 (same source as the CubeIDE build, ELF linked 20:00:10, that
+produced dma-polling.log). Captured 2026-12-04. Not re-provisioned:
+the log resumed on old data at slot 0x310, seq 0x6310. The last line
+is a partial "S" where PuTTY was closed. No edits.
+
+Change: Flash_PageProgram sends the 16 B payload with
+HAL_SPI_Transmit_DMA (SPI1_TX, DMA2 Stream 3, NVIC priority 6) instead
+of a polled HAL_SPI_Transmit. The wait is still the weak default
+Flash_TxWait -> Flash_TxPoll, spinning on HAL_SPI_GetState. nm shows
+HAL_SPI_Transmit_DMA and DMA2_Stream3_IRQHandler as T, Flash_TxBegin,
+Flash_TxWait and HAL_SPI_TxCpltCallback as W (no overrides yet).
+
+Whole-log check (awk): 198 SAMPLE, 198 APPEND VERIFIED, slots 0x310
+to 0x3D5, seq - slot = 0x6000 for every append, no seq gaps, no
+DROP/SKIP/FAULT, all 197 SAMPLE tick deltas exactly 0xFA. APPEND
+VERIFIED reads the record back and compares it, so every DMA write
+put the right bytes at the right address.
+
+Same as 9c489dc:
+  IDLE idle_ticks 0x24FE per full 10 s window (9470)
+  STACK sensor_free 0x518, storage_free 0x274
+Expected: the payload takes about 50 us at 2.625 Mbit/s, far below
+the 1 ms idle tick, and the wait still spins.
+
+Firmware build: zero warnings, 50,092 B flash, 21,256 B RAM (was
+46,348 / 21,160; HAL DMA and SPI DMA code plus the DMA handle).
+Host tests: 9 of 9 pass; none calls Flash_PageProgram.
+
+Not proven: the timeout and abort path; the HAL error path; an
+erase-ahead with this build (the run stayed inside one sector).
