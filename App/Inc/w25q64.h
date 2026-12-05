@@ -20,6 +20,16 @@
  */
 void Flash_Yield(void);
 
+/*
+ * Hooks around the DMA payload transfer in Flash_PageProgram.
+ * Flash_TxBegin runs just before the DMA starts; Flash_TxWait waits
+ * for it to finish. The weak defaults record nothing and poll with
+ * Flash_TxPoll; the application overrides both to block a task.
+ */
+void Flash_TxBegin(void);
+HAL_StatusTypeDef Flash_TxWait(SPI_HandleTypeDef *handler, uint32_t timeout_ms);
+HAL_StatusTypeDef Flash_TxPoll(SPI_HandleTypeDef *handler, uint32_t timeout_ms);
+
 HAL_StatusTypeDef Flash_ReadStatus(uint8_t *status, SPI_HandleTypeDef *handler);
 HAL_StatusTypeDef Flash_WaitBusy(uint32_t timeout_ms, SPI_HandleTypeDef *handler);
 HAL_StatusTypeDef Flash_WriteEnable(SPI_HandleTypeDef *handler);
