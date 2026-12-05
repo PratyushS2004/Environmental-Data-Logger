@@ -30,7 +30,7 @@ it lands while StorageTask is still running (inside
 HAL_SPI_Transmit_DMA or on the way into ulTaskNotifyTake) the hardware
 exception frame is pushed on StorageTask's stack at a depth the
 polling path never reached. Same kind of rare late step as the 28 B
-one at f2ba10c, 46e9126 and a543a07. Margin: 616 of 2048 B free.
+one at f2ba10c, 46e9126 and a543a07. Margin: 616 of 1024 B free (408 B used).
 
 No erase-ahead in this run (slots 0 to 0xCC stay in sector 0); the
 boot erase of 0x007FA000 took 0x34 ticks (0x32 before, chip variation).
