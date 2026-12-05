@@ -42,3 +42,18 @@ ticks and idle; storage_free moved 12 B.
 
 Not proven: the cause of the 12 B step; the timeout and abort path;
 the error callback path; an erase-ahead with this build.
+
+Mutation check (mutation-no-txcplt.log, captured 2026-12-04, ELF
+linked 20:58:51, provisioned blank first, stale bytes removed):
+HAL_SPI_TxCpltCallback renamed to HAL_SPI_TxCompleteCallback, so the
+linker kept HAL's empty weak callback (nm: W). Reverted afterwards,
+never committed.
+Prediction (Pratyush): append fails and StorageTask stops; the queue
+fills, then DROP lines; idle rises; storage_free returns to unused.
+Result: SAMPLE seq 0, then APPEND ERROR: PAGE PROGRAM and LOGGER
+FAULT: APPEND FAILED, WRITES STOPPED (the 100 ms notification wait
+timed out). Seq 1-4 filled the queue; DROP from seq 5 on, 136 drops,
+all 140 tick deltas 0xFA. IDLE 0x2526 per window (9510, was 9470).
+storage_free stayed 0x274: it is a high-water mark (bytes still at
+the 0xA5 fill) and can never rise. The only miss in the prediction.
+Shows the clean appends in dma-notify.log depend on the callback.
