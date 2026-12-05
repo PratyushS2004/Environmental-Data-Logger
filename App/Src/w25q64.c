@@ -67,6 +67,37 @@ __attribute__((weak)) void Flash_Yield(void)
 {
 }
 
+/* Default: nothing to record before a DMA transfer starts. */
+__attribute__((weak)) void Flash_TxBegin(void)
+{
+}
+
+/*
+ * Wait for a DMA transmit by polling the SPI handle. HAL sets the
+ * state back to READY in its DMA completion path, after the SPI BSY
+ * flag clears, so the last bit has left the pin by then.
+ */
+HAL_StatusTypeDef Flash_TxPoll(SPI_HandleTypeDef *handler, uint32_t timeout_ms)
+{
+    uint32_t start = HAL_GetTick();
+
+    while (HAL_SPI_GetState(handler) != HAL_SPI_STATE_READY)
+    {
+        if ((HAL_GetTick() - start) >= timeout_ms)
+        {
+            return HAL_TIMEOUT;
+        }
+    }
+
+    return HAL_OK;
+}
+
+/* Default: poll. A strong Flash_TxWait elsewhere replaces this. */
+__attribute__((weak)) HAL_StatusTypeDef Flash_TxWait(SPI_HandleTypeDef *handler, uint32_t timeout_ms)
+{
+    return Flash_TxPoll(handler, timeout_ms);
+}
+
 HAL_StatusTypeDef Flash_WaitBusy(uint32_t timeout_ms, SPI_HandleTypeDef *handler){
     uint32_t start = HAL_GetTick();
     uint8_t status;
@@ -218,8 +249,27 @@ HAL_StatusTypeDef Flash_PageProgram(uint32_t address, const uint8_t *data, uint3
 
     result = HAL_SPI_Transmit(handler, cmd, sizeof(cmd), FLASH_SPI_TIMEOUT_MS);
 
+    /*
+     * Send the payload over DMA. Flash_TxBegin runs before the start
+     * because the completion interrupt can fire before the start call
+     * even returns. The buffer must stay valid until the wait ends.
+     */
     if (result == HAL_OK){
-        result = HAL_SPI_Transmit(handler, data, (uint16_t)length, FLASH_SPI_TIMEOUT_MS);
+        Flash_TxBegin();
+        result = HAL_SPI_Transmit_DMA(handler, data, (uint16_t)length);
+
+        if (result == HAL_OK){
+            result = Flash_TxWait(handler, FLASH_SPI_TIMEOUT_MS);
+
+            if (result != HAL_OK){
+                /* Stop the stream so it cannot finish after CS rises. */
+                (void)HAL_SPI_Abort(handler);
+            }
+            else if (HAL_SPI_GetError(handler) != HAL_SPI_ERROR_NONE){
+                /* HAL ended the transfer through its error path. */
+                result = HAL_ERROR;
+            }
+        }
     }
 
     Flash_CS_High();

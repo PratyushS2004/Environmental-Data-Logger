@@ -37,4 +37,8 @@ extern uint32_t mock_command_count;
 /* Counts requested bytes whose logical address crosses flash capacity. */
 extern uint32_t mock_read_wrap_bytes;
 
+/* DMA transmit and abort calls. */
+extern uint32_t mock_tx_dma_calls;
+extern uint32_t mock_abort_calls;
+
 #endif

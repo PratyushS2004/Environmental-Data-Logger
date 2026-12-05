@@ -1,0 +1,59 @@
+DMA page program with the task notification wait, firmware at 5d63ab5
+(same source as the CubeIDE build, ELF linked 20:25:14, that produced
+dma-notify.log). Captured 2026-12-04. The log was provisioned blank
+first with a PROVISION_LOG=1 build (not in this log). Stale bytes from
+the previous session before the RECOVERY line were removed; nothing
+else edited. The last line is a partial "S" where PuTTY was closed.
+
+Change: main.c overrides the driver's weak hooks. Flash_TxBegin clears
+a stale notification and stores xTaskGetCurrentTaskHandle() in
+flash_dma_waiter; Flash_TxWait blocks in ulTaskNotifyTake (100 ms);
+HAL_SPI_TxCpltCallback and HAL_SPI_ErrorCallback give with
+vTaskNotifyGiveFromISR and portYIELD_FROM_ISR. nm shows Flash_TxBegin,
+Flash_TxWait, HAL_SPI_TxCpltCallback and HAL_SPI_ErrorCallback as T
+(strong); they were W at 412ac74.
+
+Whole-log check (awk): 205 SAMPLE, 205 APPEND VERIFIED, seq 0 to 0xCC,
+slot == seq for every append, no seq gaps, no DROP/SKIP/FAULT, all
+SAMPLE tick deltas exactly 0xFA. A missing notification would time
+out the wait after 100 ms and fail the append, so every APPEND
+VERIFIED also shows the callback woke StorageTask.
+
+IDLE per full 10 s window: 0x24FF, 0x24FF, 0x24FE, 0x24FF (412ac74:
+0x24FE). Expected: the 50 us payload is below the 1 ms idle tick.
+
+STACK: sensor_free 0x518 unchanged. storage_free 0x274 for the first
+two windows, then 0x268 from the third window (between 20 and 30 s)
+to the end: 12 B deeper than any earlier run (0x274 at 412ac74).
+Leading guess, unproven: the DMA completion interrupt is new, and when
+it lands while StorageTask is still running (inside
+HAL_SPI_Transmit_DMA or on the way into ulTaskNotifyTake) the hardware
+exception frame is pushed on StorageTask's stack at a depth the
+polling path never reached. Same kind of rare late step as the 28 B
+one at f2ba10c, 46e9126 and a543a07. Margin: 616 of 1024 B free (408 B used).
+
+No erase-ahead in this run (slots 0 to 0xCC stay in sector 0); the
+boot erase of 0x007FA000 took 0x34 ticks (0x32 before, chip variation).
+
+Firmware build: zero warnings, 50,772 B flash, 21,264 B RAM.
+
+Prediction (Pratyush): no change in the logs. Right for appends,
+ticks and idle; storage_free moved 12 B.
+
+Not proven: the cause of the 12 B step; the timeout and abort path;
+the error callback path; an erase-ahead with this build.
+
+Mutation check (mutation-no-txcplt.log, captured 2026-12-04, ELF
+linked 20:58:51, provisioned blank first, stale bytes removed):
+HAL_SPI_TxCpltCallback renamed to HAL_SPI_TxCompleteCallback, so the
+linker kept HAL's empty weak callback (nm: W). Reverted afterwards,
+never committed.
+Prediction (Pratyush): append fails and StorageTask stops; the queue
+fills, then DROP lines; idle rises; storage_free returns to unused.
+Result: SAMPLE seq 0, then APPEND ERROR: PAGE PROGRAM and LOGGER
+FAULT: APPEND FAILED, WRITES STOPPED (the 100 ms notification wait
+timed out). Seq 1-4 filled the queue; DROP from seq 5 on, 136 drops,
+all 140 tick deltas 0xFA. IDLE 0x2526 per window (9510, was 9470).
+storage_free stayed 0x274: it is a high-water mark (bytes still at
+the 0xA5 fill) and can never rise. The only miss in the prediction.
+Shows the clean appends in dma-notify.log depend on the callback.

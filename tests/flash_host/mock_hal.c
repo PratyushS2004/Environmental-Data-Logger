@@ -34,6 +34,8 @@ uint32_t mock_cs_writes;
 uint8_t mock_command;
 uint32_t mock_command_count;
 uint32_t mock_read_wrap_bytes;
+uint32_t mock_tx_dma_calls;
+uint32_t mock_abort_calls;
 
 static bool MockFlash_RangeValid(uint32_t address, size_t length)
 {
@@ -88,6 +90,8 @@ void Mock_Reset(void)
     mock_command = 0U;
     mock_command_count = 0U;
     mock_read_wrap_bytes = 0U;
+    mock_tx_dma_calls = 0U;
+    mock_abort_calls = 0U;
 
     Mock_ResetTransaction();
 }
@@ -290,6 +294,43 @@ HAL_StatusTypeDef HAL_SPI_Receive(SPI_HandleTypeDef *hspi,
     }
 
     return HAL_ERROR;
+}
+
+/*
+ * DMA transmit, finished at once: the bytes go through the same
+ * transaction tracking as a polled transmit, so HAL_SPI_GetState
+ * can always report READY.
+ */
+HAL_StatusTypeDef HAL_SPI_Transmit_DMA(SPI_HandleTypeDef *hspi,
+                                       const uint8_t *pData,
+                                       uint16_t Size)
+{
+    mock_tx_dma_calls++;
+
+    return HAL_SPI_Transmit(hspi, pData, Size, 0U);
+}
+
+HAL_SPI_StateTypeDef HAL_SPI_GetState(const SPI_HandleTypeDef *hspi)
+{
+    (void)hspi;
+
+    return HAL_SPI_STATE_READY;
+}
+
+uint32_t HAL_SPI_GetError(const SPI_HandleTypeDef *hspi)
+{
+    (void)hspi;
+
+    return HAL_SPI_ERROR_NONE;
+}
+
+HAL_StatusTypeDef HAL_SPI_Abort(SPI_HandleTypeDef *hspi)
+{
+    (void)hspi;
+
+    mock_abort_calls++;
+
+    return HAL_OK;
 }
 
 uint32_t HAL_GetTick(void)

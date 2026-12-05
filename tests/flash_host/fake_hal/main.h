@@ -48,6 +48,25 @@ HAL_StatusTypeDef HAL_SPI_Receive(
     uint32_t Timeout
 );
 
+/* DMA transmit. The mock finishes the transfer at once. */
+typedef enum {
+    HAL_SPI_STATE_RESET = 0x00U,
+    HAL_SPI_STATE_READY = 0x01U,
+    HAL_SPI_STATE_BUSY_TX = 0x03U
+} HAL_SPI_StateTypeDef;
+
+#define HAL_SPI_ERROR_NONE (0x00000000U)
+
+HAL_StatusTypeDef HAL_SPI_Transmit_DMA(
+    SPI_HandleTypeDef *hspi,
+    const uint8_t *pData,
+    uint16_t Size
+);
+
+HAL_SPI_StateTypeDef HAL_SPI_GetState(const SPI_HandleTypeDef *hspi);
+uint32_t HAL_SPI_GetError(const SPI_HandleTypeDef *hspi);
+HAL_StatusTypeDef HAL_SPI_Abort(SPI_HandleTypeDef *hspi);
+
 uint32_t HAL_GetTick(void);
 
 #endif
