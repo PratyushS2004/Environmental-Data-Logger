@@ -92,6 +92,7 @@ const osMutexAttr_t spiMutex_attributes = {
 /* USER CODE BEGIN PV */
 static ScanResult recovery_result;
 static BME280_Calibration calibration;
+static uint32_t append_slot;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -573,6 +574,7 @@ if ((recovery_status == SCAN_OK) &&
     uint8_t calib_2[Block_2_Length];
 
     HAL_StatusTypeDef sensor_status;
+    append_slot = recovery_result.append_slot;
 
     /*
      * Boot erase. A reset can land in the middle of an erase-ahead,
@@ -1239,11 +1241,19 @@ void StartStorageTask(void *argument)
 {
   /* USER CODE BEGIN StartStorageTask */
   SensorRecord record;
-  uint32_t append_slot = recovery_result.append_slot;
   /* Infinite loop */
   for(;;)
   {
     osMessageQueueGet(recordQueueHandle, &record, NULL, osWaitForever);
+    /*
+     * spiMutex covers the append, the slot advance and the
+     * erase-ahead together. Whoever holds it sees append_slot and
+     * the blank sector ahead of it agree. Released before every
+     * suspend, so a dump still works after a logger fault.
+     * Lock order: SPI then UART (the prints below take uartMutex).
+     * Never take SPI while holding UART.
+     */
+    osMutexAcquire(spiMutexHandle, osWaitForever);
      /*
          * Logger_AppendRecord performs the destination blank
          * check, one program attempt, a readback, and an exact
@@ -1254,6 +1264,7 @@ void StartStorageTask(void *argument)
         {
             Test_Print(
                 "LOGGER FAULT: APPEND FAILED, WRITES STOPPED.\r\n");
+            osMutexRelease(spiMutexHandle);
             while (1) { vTaskSuspend(NULL); }
         }
         
@@ -1303,9 +1314,11 @@ void StartStorageTask(void *argument)
             {
                 Test_Print(
                     "LOGGER FAULT: ERASE AHEAD FAILED, WRITES STOPPED.\r\n");
+                osMutexRelease(spiMutexHandle);
                 while (1) { vTaskSuspend(NULL); }
             }
         }
+        osMutexRelease(spiMutexHandle);
   }
   /* USER CODE END StartStorageTask */
 }
