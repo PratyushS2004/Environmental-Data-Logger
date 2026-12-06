@@ -1,0 +1,7 @@
+=~=~=~=~=~=~=~=~=~=~=~= PuTTY log 2026.12.06 01:25:46 =~=~=~=~=~=~=~=~=~=~=~=
+RECOVERY READY. LOGGER STARTING.
+BOOT ERASE address=0x007FA000 status=0x00000000 elapsed_ticks=0x00000034
+LOGGER STARTED period_ms=0x000000FA
+
+HARDFAULT pc=0x080091F0 lr=0x08004983 psr=0x01000000 exc=0xFFFFFFF9
+cfsr=0x00008200 hfsr=0x40000000 mmfar=0x08100000 bfar=0x08100000

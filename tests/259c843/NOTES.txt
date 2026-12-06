@@ -1,0 +1,58 @@
+HardFault handler, firmware at 259c843 plus a temporary trigger that
+was never committed. Captured 2026-12-06. Each log was started in
+PuTTY before the CubeIDE build and flash finished, so the PuTTY header
+time is earlier than the ELF link time; the fault output itself shows
+which trigger was in the image. The log was provisioned blank before
+these runs (boot at SCAN_OK slot 0, seq 0). Nothing edited in the logs.
+The PC and LR below were looked up in the ELF of each run.
+
+Fault address 0x08100000: reserved gap above the 512 KB flash
+(flash ends 0x0807FFFF). MemManage, BusFault and UsageFault are
+disabled, so every fault escalates to HardFault (HFSR.FORCED).
+
+1. hardfault-read.log: read in SensorTask on the 8th loop
+   (uint32_t value = *(volatile uint32_t *)0x08100000).
+   pc=0x080097C4  main.c:1027, the ldr of the read itself
+   lr=0x080068EF  inside xTaskResumeAll: stale, left by the last bl
+                  (vPortExitCritical) under vTaskDelayUntil
+   exc=0xFFFFFFFD task on PSP, basic frame (no FPU context)
+   cfsr=0x00008200 PRECISERR + BFARVALID
+   hfsr=0x40000000 FORCED
+   bfar=0x08100000 the read address; mmfar shows the same value
+                  (shared register on Cortex-M4, MMARVALID clear)
+   task=SensorTask
+
+2. hardfault-write.log: same place, write *bad = 0xDEADBEEF.
+   Store at 0x080097C6, then bl xTaskGetTickCount at 0x080097C8.
+   pc=0x0800691C  first instruction of xTaskGetTickCount: one
+                  instruction after the store, fault taken late
+   lr=0x080097CD  return address right after that bl (meaningful here)
+   exc=0xFFFFFFFD task on PSP
+   cfsr=0x00000400 IMPRECISERR only, BFARVALID clear
+   hfsr=0x40000000 FORCED
+   mmfar=0xE000ED34 bfar=0xE000ED38: not valid. They equal the
+                  addresses of MMFAR and BFAR themselves. Guess,
+                  unproven: with no valid bit the register holds the
+                  last data access address, i.e. the handler's own read.
+   task=SensorTask
+   Shows stores to the Code region are buffered on this core.
+
+3. hardfault-msp.log: the read in main() after "LOGGER STARTED",
+   before osKernelInitialize (SensorTask trigger removed). The
+   log starts after the RECOVERY status line (PuTTY opened late).
+   pc=0x080091F0  main.c:626, the ldr of the read
+   lr=0x08004983  inside HAL_UART_Transmit: stale, from Test_Print
+   psr=0x01000000 Thumb bit only, IPSR 0 (Thread mode)
+   exc=0xFFFFFFF9 Thread mode on MSP: the mrseq branch of the stub
+   cfsr=0x00008200 hfsr=0x40000000 bfar=0x08100000 (same as run 1)
+   no task= line, as designed (frame on MSP)
+
+No output after the report in any of the three logs (how long each
+was watched was not recorded).
+
+Covered: PSP and MSP frame selection, precise and imprecise bus
+faults, output while the scheduler runs and before it exists.
+Unproven: a fault inside an ISR (EXC_RETURN 0xFFFFFFF1 or E1), a task
+with an FPU frame (0xFFFFFFED), a fault while a task is in the middle
+of HAL_UART_Transmit (the reason for writing USART2 directly), and a
+fault with a corrupt or overflowed stack.

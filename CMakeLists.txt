@@ -49,6 +49,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     App/Src/w25q64.c
     App/Src/sensor_record.c
     App/Src/recovery_scan.c
+    App/Src/fault_handler.c
 )
 
 # Add include paths
