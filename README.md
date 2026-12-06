@@ -22,7 +22,7 @@ cmake --preset Debug
 cmake --build --preset Debug
 ```
 
-A clean checkout builds without any local files. This was verified with a fresh `git worktree` build at ebd9595, at 36be819, at 87eb760 after the move to FreeRTOS, at 46e9126 after wraparound, at 360f329 after the idle counter, and at e245398 after DMA. The normal image and the provisioning image both compile with zero warnings. At e245398 the normal Debug image uses 50,772 bytes of flash and 21,264 bytes of RAM. DMA added about 3.7 KB of HAL code. Most of that RAM is the 15,360 byte FreeRTOS heap, which holds the task stacks, the queue and the mutex. The provisioning image halts before the scheduler starts, so the scheduler code is unreachable and the linker drops it. That image uses 25,484 bytes of flash and 3,224 bytes of RAM.
+A clean checkout builds without any local files. This was verified with a fresh `git worktree` build at ebd9595, at 36be819, at 87eb760 after the move to FreeRTOS, at 46e9126 after wraparound, at 360f329 after the idle counter, at e245398 after DMA, and at 8d52ffe after the HardFault report. The normal image and the provisioning image both compile with zero warnings. At 8d52ffe the normal Debug image uses 51,376 bytes of flash and 21,264 bytes of RAM. DMA added about 3.7 KB of HAL code at e245398 (50,772 bytes), and the HardFault report about 0.6 KB. Most of that RAM is the 15,360 byte FreeRTOS heap, which holds the task stacks, the queue and the mutex. The provisioning image halts before the scheduler starts, so the scheduler code is unreachable and the linker drops it. At 8d52ffe that image uses 26,084 bytes of flash and 3,224 bytes of RAM.
 
 ### Provisioning a new chip
 
@@ -105,6 +105,16 @@ FreeRTOS owns SysTick, so the HAL tick runs on TIM6. SysTick, PendSV and TIM6 ar
 
 **Stack overflow checking** is on (`configCHECK_FOR_STACK_OVERFLOW` 2). At every context switch FreeRTOS checks that the last 16 bytes of the outgoing task's stack still hold their fill pattern. If not, the hook disables interrupts, prints `STACK OVERFLOW task=<name>` with polling UART calls (no mutex, no `snprintf`, since it runs inside the context switch), and halts.
 
+**HardFault report.** MemManage, BusFault and UsageFault are left disabled, so every fault escalates to HardFault. `HardFault_Handler` in [`fault_handler.c`](App/Src/fault_handler.c) is a naked assembly stub. It tests bit 2 of EXC_RETURN to pick the stack the exception frame went to (MSP before the scheduler or in an interrupt, PSP in a task) and passes the frame to C. The report prints the stacked PC, LR and xPSR, EXC_RETURN, CFSR, HFSR, MMFAR and BFAR, then `task=<name>` when the frame is on PSP, and halts:
+
+```
+HARDFAULT pc=0x080097C4 lr=0x080068EF psr=0x61000000 exc=0xFFFFFFFD
+cfsr=0x00008200 hfsr=0x40000000 mmfar=0x08100000 bfar=0x08100000
+task=SensorTask
+```
+
+It writes the USART2 registers directly instead of calling HAL, because a task that faults inside `HAL_UART_Transmit` leaves the UART handle locked and HAL would print nothing. CubeMX is set not to generate `HardFault_Handler`, since its C version would push registers before user code and move MSP off the frame.
+
 ## Record format
 
 Each record is 16 bytes, stored little endian.
@@ -179,6 +189,7 @@ Console excerpts from the earlier hardware runs are in [`tests/689b536/evidence-
 | 9c489dc | BME280 wait yields ([log](tests/9c489dc/)). 9,470 idle ticks per 10,000, up 320 (8 ms per sample), against a prediction of 9,520. Both erase-aheads were 53 ms, all idle. 599 appends with slot equal to seq, every tick delta 250, so the period held although SensorTask now blocks in the middle of its cycle. |
 | 412ac74 | Page program data over DMA, with the wait still polling ([log](tests/412ac74/)). 198 appends, each read back and compared, with seq and slot in step, and every tick delta 250. Idle ticks and stack marks were identical to 9c489dc. |
 | 5d63ab5 | DMA with the task notification wait ([logs](tests/5d63ab5/)). 205 appends from a blank log with slot equal to seq, and every tick delta 250. A missing notification would have timed out the wait and failed the append, so each verified append also shows the callback woke StorageTask. Idle was unchanged at 9,470 to 9,471 per 10,000. StorageTask's mark went 12 bytes deeper after 20 s (see Limits). Mutation check: with `HAL_SPI_TxCpltCallback` misspelled, the empty weak HAL callback ran instead, and the first append timed out. StorageTask stopped, seq 1 to 4 filled the queue, and every later sample dropped. Idle rose to 9,510. |
+| 259c843 | HardFault report ([logs](tests/259c843/)). Three forced faults from a temporary trigger, never committed, at `0x08100000` in the reserved gap above flash. A read in SensorTask reported a precise bus fault (CFSR `0x8200`) with BFAR `0x08100000` and the PC on the load instruction. A write in the same place reported an imprecise bus fault (CFSR `0x400`) with no valid BFAR and the PC one instruction past the store, because the store had gone into the write buffer. A read in `main()` before the scheduler gave EXC_RETURN `0xFFFFFFF9` (MSP) and no task line. Each PC and LR was looked up in the flashed ELF. |
 
 Readings during the runs were about 21.7 °C, 99,260 Pa and 47 to 50 %RH, which is plausible for an indoor room in Columbus, Ohio.
 
@@ -211,7 +222,8 @@ These were not tested, or were tested only partly:
 - **Sequence limits.** A `seq` past 0xFFFFFFFF is not handled. At 4 samples a second that takes about 34 years. Two valid records with the same `seq` should not happen. If they did, the scan would pick the one in the lower slot, and no test covers it.
 - **Records lost at reset.** Records waiting in the queue are lost on a reset, and the next boot reuses their `seq`. That can be up to 4 records. It has not been observed, because every reset in the logs fell between cycles. The drop counter only counts records the queue refused, not records stranded in it when StorageTask stops.
 - **Stack margins.** Measured on the normal path and the DROP path (f2ba10c). The SKIPPED and error paths have not run. A high-water mark is the lowest value seen, not a guaranteed worst case: StorageTask showed 652 bytes free in shorter runs and 624 in one 52 s run, with the same code. At 46e9126 it showed 636 bytes free in the first four reports (to 40 s), then 608 from the fifth (50 s) on, before any erase-ahead, although the yield path had run on every append from the start. At a543a07 it went from 628 to 600 between the first and second reports. All three late steps were 28 bytes. At 9c489dc there was no late step in a 3 minute run. At 5d63ab5, with DMA, it went from 628 to 616 between 20 and 30 s, a 12 byte step, and the mutation run's single write reached only 628. The DMA completion is a new interrupt, and when it arrives while StorageTask is still running it can stack a frame at a depth the polling path never reached. The leading explanation, not proven, is an interrupt arriving at StorageTask's deepest call and stacking its exception frame on the task's stack.
-- **Overflow detection.** The check runs only at a context switch and only looks at the last 16 bytes of each stack. An overflow that faults before the next switch, or a large frame that skips past those 16 bytes without writing them, is not caught. `HardFault_Handler` is still an empty loop, so a fault halts silently. The hook was forced once, in SensorTask only.
+- **Overflow detection.** The check runs only at a context switch and only looks at the last 16 bytes of each stack. An overflow that faults before the next switch, or a large frame that skips past those 16 bytes without writing them, is not caught by the hook. If that overflow causes a fault, the HardFault report should print it, but no overflow fault has been forced. The hook was forced once, in SensorTask only.
+- **HardFault report.** Forced only as bus faults, in a task and in `main()`. Not tried: a fault inside an interrupt (EXC_RETURN `0xFFFFFFF1`), a task with an FPU frame (`0xFFFFFFED`), a fault while a task is in the middle of `HAL_UART_Transmit`, and a fault with a corrupt stack. The stacked LR is only the last return address the core saw, and in two of the three runs it pointed into code that had already returned, so the report does not give a call chain. When BFARVALID is clear, BFAR and MMFAR hold garbage. The report halts and does not reset the board.
 - **Erase time.** Every measured erase took about 50 ms. A slow erase near the 400 ms worst case has not been seen, so the claim that one drops no samples rests on the queue holding 1 s of records, not on a measured slow erase.
 - **Polling drivers.** UART, I2C and SPI transfers use blocking HAL calls that poll, so a task in the middle of one keeps the CPU. The exceptions are the page program data, which goes by DMA, and the waits for the flash to finish an erase or program and for the BME280 to finish a measurement, which sleep.
 - **DMA paths not exercised.** The timeout and abort path and the error callback path have never fired on hardware. The CPU time DMA saves was not measured. It is too small for the idle counter to see, and the DWT cycle counter would be needed. The 100 ms wait timeout is far above the 50 µs transfer, so a stuck DMA would cost one slow, failed append, not a hang.
@@ -236,6 +248,5 @@ These were not tested, or were tested only partly:
 - A real power-cut test during flash programming and during an erase, and a power-cycle resume run
 - Finding the last 1.3 ms of busy time per sample, for example by timing the data read with the DWT cycle counter
 - A forced run of the SKIPPED and error paths with the STACK report on
-- A HardFault handler that reports the faulting address instead of halting silently
 - A repeated-boot test that resets the board many times and checks every scan result
 - Finishing the metadata journal
