@@ -67,6 +67,13 @@ const osThreadAttr_t StorageTask_attributes = {
   .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
+/* Definitions for CommandTask */
+osThreadId_t CommandTaskHandle;
+const osThreadAttr_t CommandTask_attributes = {
+  .name = "CommandTask",
+  .stack_size = 512 * 4,
+  .priority = (osPriority_t) osPriorityBelowNormal,
+};
 /* Definitions for recordQueue */
 osMessageQueueId_t recordQueueHandle;
 const osMessageQueueAttr_t recordQueue_attributes = {
@@ -76,6 +83,11 @@ const osMessageQueueAttr_t recordQueue_attributes = {
 osMutexId_t uartMutexHandle;
 const osMutexAttr_t uartMutex_attributes = {
   .name = "uartMutex"
+};
+/* Definitions for spiMutex */
+osMutexId_t spiMutexHandle;
+const osMutexAttr_t spiMutex_attributes = {
+  .name = "spiMutex"
 };
 /* USER CODE BEGIN PV */
 static ScanResult recovery_result;
@@ -92,6 +104,7 @@ static void MX_USART2_UART_Init(void);
 static void MX_CRC_Init(void);
 void StartSensorTask(void *argument);
 void StartStorageTask(void *argument);
+void StartCommandTask(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -631,6 +644,9 @@ if ((recovery_status == SCAN_OK) &&
   /* creation of uartMutex */
   uartMutexHandle = osMutexNew(&uartMutex_attributes);
 
+  /* creation of spiMutex */
+  spiMutexHandle = osMutexNew(&spiMutex_attributes);
+
   /* USER CODE BEGIN RTOS_MUTEX */
   /* add mutexes, ... */
   /* USER CODE END RTOS_MUTEX */
@@ -658,8 +674,23 @@ if ((recovery_status == SCAN_OK) &&
   /* creation of StorageTask */
   StorageTaskHandle = osThreadNew(StartStorageTask, NULL, &StorageTask_attributes);
 
+  /* creation of CommandTask */
+  CommandTaskHandle = osThreadNew(StartCommandTask, NULL, &CommandTask_attributes);
+
   /* USER CODE BEGIN RTOS_THREADS */
-  /* add threads, ... */
+  /*
+   * Every object above comes from the FreeRTOS heap. If the heap
+   * runs out, osMutexNew / osMessageQueueNew / osThreadNew return
+   * NULL and nothing else reports it: a missing task simply never
+   * runs. Check them all before starting the scheduler.
+   */
+  if (uartMutexHandle == NULL || spiMutexHandle == NULL ||
+      recordQueueHandle == NULL || SensorTaskHandle == NULL ||
+      StorageTaskHandle == NULL || CommandTaskHandle == NULL)
+  {
+      Test_Print("RTOS CREATE FAILED. HEAP TOO SMALL? HALTED.\r\n");
+      while (1) { }
+  }
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
@@ -1166,6 +1197,14 @@ void StartSensorTask(void *argument)
             Test_PrintHex32(osThreadGetStackSpace(SensorTaskHandle));
             Test_Print(" storage_free=0x");
             Test_PrintHex32(osThreadGetStackSpace(StorageTaskHandle));
+            Test_Print(" command_free=0x");
+            Test_PrintHex32(osThreadGetStackSpace(CommandTaskHandle));
+            /*
+             * All heap allocation happens before the scheduler starts,
+             * so this value should never change while running.
+             */
+            Test_Print(" heap_free=0x");
+            Test_PrintHex32((uint32_t)xPortGetFreeHeapSize());
             Test_Print("\r\n");
 
             /*
@@ -1269,6 +1308,24 @@ void StartStorageTask(void *argument)
         }
   }
   /* USER CODE END StartStorageTask */
+}
+
+/* USER CODE BEGIN Header_StartCommandTask */
+/**
+* @brief Function implementing the CommandTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_StartCommandTask */
+void StartCommandTask(void *argument)
+{
+  /* USER CODE BEGIN StartCommandTask */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END StartCommandTask */
 }
 
 /**
