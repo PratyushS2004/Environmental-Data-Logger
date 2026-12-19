@@ -19,11 +19,14 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "cmsis_os.h"
-
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "flash_layout.h"
+#include "portmacro.h"
 #include "recovery_scan.h"
+#include "stream_buffer.h"
+#include <stddef.h>
+#include <stdint.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -93,6 +96,13 @@ const osMutexAttr_t spiMutex_attributes = {
 static ScanResult recovery_result;
 static BME280_Calibration calibration;
 static uint32_t append_slot;
+/* UART RX stream: ISR writes rx_byte into streambuf; CommandTask drains it.
+ * Counters are monotonic (written only by the USART2 ISR) so tasks can read
+ * them without a read-modify-write race. */
+StreamBufferHandle_t streambuf;
+static uint8_t rx_byte;
+static volatile uint32_t overrun_count;
+static volatile uint32_t drop_count;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -666,6 +676,9 @@ if ((recovery_status == SCAN_OK) &&
   recordQueueHandle = osMessageQueueNew (4, sizeof(SensorRecord), &recordQueue_attributes);
 
   /* USER CODE BEGIN RTOS_QUEUES */
+  /* 140 B covers ~12 ms at 115200 baud (~11.5 B/ms); trigger level 1 wakes
+   * CommandTask as soon as a single byte arrives. */
+  streambuf = xStreamBufferCreate(140, 1);
   /* add queues, ... */
   /* USER CODE END RTOS_QUEUES */
 
@@ -688,7 +701,8 @@ if ((recovery_status == SCAN_OK) &&
    */
   if (uartMutexHandle == NULL || spiMutexHandle == NULL ||
       recordQueueHandle == NULL || SensorTaskHandle == NULL ||
-      StorageTaskHandle == NULL || CommandTaskHandle == NULL)
+      StorageTaskHandle == NULL || CommandTaskHandle == NULL ||  
+      streambuf == NULL) 
   {
       Test_Print("RTOS CREATE FAILED. HEAP TOO SMALL? HALTED.\r\n");
       while (1) { }
@@ -1028,6 +1042,33 @@ void HAL_SPI_ErrorCallback(SPI_HandleTypeDef *hspi){
         portYIELD_FROM_ISR(woken);
     }
 }
+
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart){
+    if(huart->Instance == USART2){
+        BaseType_t woken = pdFALSE;
+        /* Queue rx_byte before re-arming so the next byte cannot overwrite it. */
+        if(xStreamBufferSendFromISR(streambuf, &rx_byte, 1, &woken) == 0){
+            drop_count++;
+        }
+        /* Skip re-arming when an error is pending: UART_Start_Receive_IT resets
+         * ErrorCode to NONE, which would hide ORE from HAL_UART_ErrorCallback. */
+        if (huart->ErrorCode == HAL_UART_ERROR_NONE) {
+            HAL_UART_Receive_IT(&huart2, &rx_byte, 1);
+        }
+        portYIELD_FROM_ISR(woken); 
+    }
+}
+
+void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart){
+    if(huart->Instance == USART2){
+        /* Inspect ErrorCode before re-arming clears it; always re-arm so RX
+         * does not stay disabled after any UART error. */
+        if (huart->ErrorCode & HAL_UART_ERROR_ORE){
+            overrun_count++;
+        }
+        HAL_UART_Receive_IT(&huart2, &rx_byte, 1);
+    }
+}
 /* USER CODE END 4 */
 
 /* USER CODE BEGIN Header_StartSensorTask */
@@ -1223,6 +1264,12 @@ void StartSensorTask(void *argument)
             Test_PrintHex32((uint32_t)(now_tick - report_tick));
             Test_Print("\r\n");
 
+            Test_Print("OVERRUN COUNT=0x");
+            Test_PrintHex32(overrun_count);
+            Test_Print(" DROPPED COUNT=0x");
+            Test_PrintHex32(drop_count);
+            Test_Print("\r\n");
+
             report_tick = now_tick;
             report_idle = now_idle;
         }
@@ -1333,11 +1380,33 @@ void StartStorageTask(void *argument)
 void StartCommandTask(void *argument)
 {
   /* USER CODE BEGIN StartCommandTask */
-  /* Infinite loop */
+  HAL_UART_Receive_IT(&huart2, &rx_byte, 1);
+  char word[64];
+  size_t len = 0;
+  uint8_t data;
   for(;;)
   {
-    osDelay(1);
-  }
+    if(xStreamBufferReceive(streambuf, &data, 1, portMAX_DELAY) == 1){
+        if(data != '\r' && data !='\n'){
+            if(len < sizeof(word) - 1){
+                word[len++] = data;
+            }else{
+                Test_Print("ERROR: TOO MANY CHARACTERS\r\n");
+                len = 0;
+            }
+        }else{
+            if(len > 0){
+                word[len] = '\0';
+                /* Format into one buffer so Test_Print holds uartMutex for the
+                 * entire line and other tasks cannot interleave mid-print. */
+                char line[96];
+                (void)snprintf(line, sizeof(line), "COMPLETED LINE: %s\r\n", word);
+                Test_Print(line);
+                len = 0;
+            }       
+    }
+}
+}
   /* USER CODE END StartCommandTask */
 }
 
