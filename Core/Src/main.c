@@ -999,6 +999,30 @@ void BME280_Yield(void)
     }
 }
 
+/*
+ * Overrides sensor_record.c's weak CRC_Lock/CRC_Unlock hooks.
+ * Once the scheduler runs, SensorTask and CommandTask (during dump)
+ * can both call HAL_CRC_Calculate, which resets CRC->DR without
+ * locking. A short critical section prevents preemption during the
+ * 3-word calculation without adding a mutex. Before osKernelStart
+ * there is no preemption and taskENTER_CRITICAL would mask TIM6.
+ */
+void CRC_Lock(void)
+{
+    if (xTaskGetSchedulerState() == taskSCHEDULER_RUNNING)
+    {
+        taskENTER_CRITICAL();
+    }
+}
+
+void CRC_Unlock(void)
+{
+    if (xTaskGetSchedulerState() == taskSCHEDULER_RUNNING)
+    {
+        taskEXIT_CRITICAL();
+    }
+}
+
 static TaskHandle_t volatile flash_dma_waiter = NULL;
 
 void Flash_TxBegin(void)
