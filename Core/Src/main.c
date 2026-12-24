@@ -25,6 +25,7 @@
 #include "flash_layout.h"
 #include "portmacro.h"
 #include "recovery_scan.h"
+#include "sensor_record.h"
 #include "stream_buffer.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -1460,6 +1461,82 @@ void StartCommandTask(void *argument)
                 "OVERRUN COUNT=0x%08lX DROPPED COUNT=0x%08lX\r\n",
                 (unsigned long)overrun_count,
                 (unsigned long)drop_count);
+            Test_Print(line);
+          }
+          else if (strcmp(word, "dump") == 0)
+          {
+            uint32_t valid_count = 0;
+            uint32_t blank_count = 0;
+            uint32_t corrupt_count = 0;
+            uint32_t read_err_count = 0;
+            uint32_t slot = 0;
+
+            while (slot < FLASH_LOG_SLOT_COUNT)
+            {
+              uint32_t address = FLASH_LOG_BASE_ADDRESS +
+                  (slot * SENSOR_RECORD_SIZE_BYTES);
+              uint8_t buffer[SENSOR_RECORD_SIZE_BYTES];
+
+              osMutexAcquire(spiMutexHandle, osWaitForever);
+              HAL_StatusTypeDef status =
+                  Flash_Read(address, buffer, sizeof(buffer), &hspi1);
+              osMutexRelease(spiMutexHandle);
+
+              if (status != HAL_OK)
+              {
+                read_err_count++;
+                (void)snprintf(
+                    line, sizeof(line),
+                    "DUMP ERROR slot=0x%08lX status=0x%02lX\r\n",
+                    (unsigned long)slot,
+                    (unsigned long)status);
+                Test_Print(line);
+                break;
+              }
+
+              SensorRecordClassification classification =
+                  SensorRecord_Classify(buffer);
+              if (classification == SENSOR_RECORD_VALID)
+              {
+                SensorRecord record;
+                memcpy(&record, buffer, sizeof(record));
+                int32_t temp = record.temperature_centi_c;
+                uint32_t temp_mag =
+                    (temp < 0) ? (uint32_t)(-temp) : (uint32_t)temp;
+
+                (void)snprintf(
+                    line, sizeof(line),
+                    "DUMP slot=0x%08lX seq=0x%08lX temp=%s%lu.%02luC pressure=%luPa humidity=%lu.%02lu%%RH\r\n",
+                    (unsigned long)slot,
+                    (unsigned long)record.seq,
+                    (temp < 0) ? "-" : "",
+                    (unsigned long)(temp_mag / 100U),
+                    (unsigned long)(temp_mag % 100U),
+                    (unsigned long)record.pressure_pa,
+                    (unsigned long)(record.humidity_centi_pct / 100U),
+                    (unsigned long)(record.humidity_centi_pct % 100U));
+                Test_Print(line);
+                valid_count++;
+              }
+              else if (classification == SENSOR_RECORD_BLANK)
+              {
+                blank_count++;
+              }
+              else
+              {
+                corrupt_count++;
+              }
+
+              slot++;
+            }
+
+            (void)snprintf(
+                line, sizeof(line),
+                "DUMP SUMMARY valid=%lu blank=%lu corrupt=%lu read_err=%lu\r\n",
+                (unsigned long)valid_count,
+                (unsigned long)blank_count,
+                (unsigned long)corrupt_count,
+                (unsigned long)read_err_count);
             Test_Print(line);
           }
           else
