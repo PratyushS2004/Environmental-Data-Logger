@@ -1,0 +1,910 @@
+﻿SAMPLE tick=0x0000CF08 seq=0x000000D3 temp=22.17C pressure=96795Pa humidity=45.10%RH
+APPEND VERIFIED slot=0x000000D3 seq=0x000000D3
+SAMPLE tick=0x0000D002 seq=0x000000D4 temp=22.18C pressure=96799Pa humidity=45.13%RH
+APPEND VERIFIED slot=0x000000D4 seq=0x000000D4
+SAMPLE tick=0x0000D0FC seq=0x000000D5 temp=22.18C pressure=96799Pa humiSAMPLE tick=0x000C43A6 seq=0x00000C8E temp=22.27C pressure=96802Pa humidity=44.77%RH
+APPEND VERIFIED slot=0x0000008E seq=0x00000C8E
+SAMPLE tick=0x000C44A0 seq=0x00000C8F temp=22.26C pressure=96807Pa humidity=44.58%RH
+APPEND VERIFIED slot=0x0000008F seq=0x00000C8F
+SAMPLE tick=0x000C459A seq=0x00000C90 temp=22.27C pressure=96814Pa humidity=44.59%RH
+APPEND VERIFIED slot=0x00000090 seq=0x00000C90
+SAMPLE tick=0x000C4694 seq=0x00000C91 temp=22.26C pressure=96807Pa humidity=44.43%RH
+APPEND VERIFIED slot=0x00000091 seq=0x00000C91
+SAMPLE tick=0x000C478E seq=0x00000C92 temp=22.27C pressure=96808Pa humidity=45.04%RH
+APPEND VERIFIED slot=0x00000092 seq=0x00000C92
+SAMPLE tick=0x000C4888 seq=0x00000C93 temp=22.25C pressure=96803Pa humidity=44.71%RH
+APPEND VERIFIED slot=0x00000093 seq=0x00000C93
+SAMPLE tick=0x000C4982 seq=0x00000C94 temp=22.27C pressure=96805Pa humidity=44.62%RH
+APPEND VERIFIED slot=0x00000094 seq=0x00000C94
+SAMPLE tick=0x000C4A7C seq=0x00000C95 temp=22.26C pressure=96807Pa humidity=44.75%RH
+APPEND VERIFIED slot=0x00000095 seq=0x00000C95
+SAMPLE tick=0x000C4B76 seq=0x00000C96 temp=22.27C pressure=96814Pa humidity=44.69%RH
+APPEND VERIFIED slot=0x00000096 seq=0x00000C96
+SAMPLE tick=0x000C4C70 seq=0x00000C97 temp=22.26C pressure=96812Pa humidity=44.50%RH
+APPEND VERIFIED slot=0x00000097 seq=0x00000C97
+SAMPLE tick=0x000C4D6A seq=0x00000C98 temp=22.26C pressure=96807Pa humidity=44.78%RH
+APPEND VERIFIED slot=0x00000098 seq=0x00000C98
+SAMPLE tick=0x000C4E64 seq=0x00000C99 temp=22.27C pressure=96808Pa humidity=44.74%RH
+APPEND VERIFIED slot=0x00000099 seq=0x00000C99
+SAMPLE tick=0x000C4F5E seq=0x00000C9A temp=22.26C pressure=96804Pa humidity=44.83%RH
+APPEND VERIFIED slot=0x0000009A seq=0x00000C9A
+SAMPLE tick=0x000C5058 seq=0x00000C9B temp=22.26C pressure=96806Pa humidity=44.91%RH
+APPEND VERIFIED slot=0x0000009B seq=0x00000C9B
+SAMPLE tick=0x000C5152 seq=0x00000C9C temp=22.27C pressure=96808Pa humidity=44.92%RH
+APPEND VERIFIED slot=0x0000009C seq=0x00000C9C
+SAMPLE tick=0x000C524C seq=0x00000C9D temp=22.26C pressure=96799Pa humidity=44.95%RH
+APPEND VERIFIED slot=0x0000009D seq=0x00000C9D
+SAMPLE tick=0x000C5346 seq=0x00000C9E temp=22.27C pressure=96803Pa humidity=45.10%RH
+APPEND VERIFIED slot=0x0000009E seq=0x00000C9E
+SAMPLE tick=0x000C5440 seq=0x00000C9F temp=22.26C pressure=96809Pa humidity=44.91%RH
+APPEND VERIFIED slot=0x0000009F seq=0x00000C9F
+COMPLETED LINE: status
+STATUS append_slot=0x000000A0 next_seq=0x00000CA0 queue_dropped=0x00000000
+STACK sensor_free=0x00000520 storage_free=0x00000274 command_free=0x000004F8 heap_free=0x00002498
+IDLE idle_ticks=0x000BA811 uptime_ticks=0x000C5527
+OVERRUN COUNT=0x00000000 DROPPED COUNT=0x00000000
+SAMPLE tick=0x000C553A seq=0x00000CA0 temp=22.26C pressure=96799Pa humidity=44.78%RH
+APPEND VERIFIED slot=0x000000A0 seq=0x00000CA0
+SAMPLE tick=0x000C5634 seq=0x00000CA1 temp=22.27C pressure=96809Pa humidity=44.86%RH
+APPEND VERIFIED slot=0x000000A1 seq=0x00000CA1
+SAMPLE tick=0x000C572E seq=0x00000CA2 temp=22.26C pressure=96802Pa humidity=45.06%RH
+APPEND VERIFIED slot=0x000000A2 seq=0x00000CA2
+SAMPLE tick=0x000C5828 seq=0x00000CA3 temp=22.28C pressure=96810Pa humidity=45.35%RH
+APPEND VERIFIED slot=0x000000A3 seq=0x00000CA3
+SAMPLE tick=0x000C5922 seq=0x00000CA4 temp=22.26C pressure=96801Pa humidity=44.99%RH
+APPEND VERIFIED slot=0x000000A4 seq=0x00000CA4
+SAMPLE tick=0x000C5A1C seq=0x00000CA5 temp=22.27C pressure=96806Pa humidity=44.95%RH
+APPEND VERIFIED slot=0x000000A5 seq=0x00000CA5
+SAMPLE tick=0x000C5B16 seq=0x00000CA6 temp=22.27C pressure=96811Pa humidity=45.21%RH
+APPEND VERIFIED slot=0x000000A6 seq=0x00000CA6
+SAMPLE tick=0x000C5C10 seq=0x00000CA7 temp=22.26C pressure=96806Pa humidity=45.24%RH
+STACK sensor_free=0x00000520 storage_free=0x00000274 command_free=0x000004F8 heap_free=0x00002498
+IDLE idle_ticks=0x000024DB window_ticks=0x00002710
+OVERRUN COUNT=0x00000000 DROPPED COUNT=0x00000000
+APPEND VERIFIED slot=0x000000A7 seq=0x00000CA7
+SAMPLE tick=0x000C5D0A seq=0x00000CA8 temp=22.27C pressure=96814Pa humidity=45.27%RH
+APPEND VERIFIED slot=0x000000A8 seq=0x00000CA8
+SAMPLE tick=0x000C5E04 seq=0x00000CA9 temp=22.27C pressure=96805Pa humidity=45.01%RH
+APPEND VERIFIED slot=0x000000A9 seq=0x00000CA9
+SAMPLE tick=0x000C5EFE seq=0x00000CAA temp=22.28C pressure=96810Pa humidity=45.26%RH
+APPEND VERIFIED slot=0x000000AA seq=0x00000CAA
+SAMPLE tick=0x000C5FF8 seq=0x00000CAB temp=22.27C pressure=96808Pa humidity=45.58%RH
+APPEND VERIFIED slot=0x000000AB seq=0x00000CAB
+SAMPLE tick=0x000C60F2 seq=0x00000CAC temp=22.27C pressure=96808Pa humidity=45.29%RH
+APPEND VERIFIED slot=0x000000AC seq=0x00000CAC
+SAMPLE tick=0x000C61EC seq=0x00000CAD temp=22.27C pressure=96805Pa humidity=45.36%RH
+APPEND VERIFIED slot=0x000000AD seq=0x00000CAD
+SAMPLE tick=0x000C62E6 seq=0x00000CAE temp=22.27C pressure=96811Pa humidity=45.20%RH
+APPEND VERIFIED slot=0x000000AE seq=0x00000CAE
+SAMPLE tick=0x000C63E0 seq=0x00000CAF temp=22.27C pressure=96806Pa humidity=45.37%RH
+APPEND VERIFIED slot=0x000000AF seq=0x00000CAF
+SAMPLE tick=0x000C64DA seq=0x00000CB0 temp=22.27C pressure=96803Pa humidity=45.52%RH
+APPEND VERIFIED slot=0x000000B0 seq=0x00000CB0
+SAMPLE tick=0x000C65D4 seq=0x00000CB1 temp=22.27C pressure=96811Pa humidity=45.17%RH
+APPEND VERIFIED slot=0x000000B1 seq=0x00000CB1
+SAMPLE tick=0x000C66CE seq=0x00000CB2 temp=22.27C pressure=96809Pa humidity=45.23%RH
+APPEND VERIFIED slot=0x000000B2 seq=0x00000CB2
+COMPLETED LINE: dump
+DUMP slot=0x00000000 seq=0x00000C00 temp=22.24C pressure=96818Pa humidity=44.85%RH
+DUMP slot=0x00000001 seq=0x00000C01 temp=22.25C pressure=96805Pa humidity=44.91%RH
+DUMP slot=0x00000002 seq=0x00000C02 temp=22.25C pressure=96814Pa humidity=45.04%RH
+DUMP slot=0x00000003 seq=0x00000C03 temp=22.25C pressure=96805Pa humidity=44.80%RH
+DUMP slot=0x00000004 seq=0x00000C04 temp=22.25C pressure=96803Pa humidity=44.93%RH
+DUMP slot=0x00000005 seq=0x00000C05 temp=22.25C pressure=96811Pa humidity=44.91%RH
+DUMP slot=0x00000006 seq=0x00000C06 temp=22.25C pressure=96808Pa humidity=44.97%RH
+DUMP slot=0x00000007 seq=0x00000C07 temp=22.25C pressure=96808Pa humidity=44.92%RH
+DUMP slot=0x00000008 seq=0x00000C08 temp=22.25C pressure=96810Pa humidity=45.02%RH
+DUMP slot=0x00000009 seq=0x00000C09 temp=22.24C pressure=96815Pa humidity=44.58%RH
+DUMP slot=0x0000000A seq=0x00000C0A temp=22.25C pressure=96810Pa humidity=44.77%RH
+DUMP slot=0x0000000B seq=0x00000C0B temp=22.25C pressure=96807Pa humidity=44.99%RH
+DUMP slot=0x0000000C seq=0x00000C0C temp=22.24C pressure=96800Pa humidity=44.54%RH
+DUMP slot=0x0000000D seq=0x00000C0D temp=22.25C pressure=96807Pa humidity=44.93%RH
+DUMP slot=0x0000000E seq=0x00000C0E temp=22.25C pressure=96805Pa humidity=45.05%RH
+DUMP slot=0x0000000F seq=0x00000C0F temp=22.25C pressure=96807Pa humidity=44.84%RH
+DUMP slot=0x00000010 seq=0x00000C10 temp=22.25C pressure=96810Pa humidity=44.61%RH
+DUMP slot=0x00000011 seq=0x00000C11 temp=22.25C pressure=96810Pa humidity=44.84%RH
+DUMP slot=0x00000012 seq=0x00000C12 temp=22.24C pressure=96807Pa humidity=44.96%RH
+DUMP slot=0x00000013 seq=0x00000C13 temp=22.24C pressure=96807Pa humidity=44.89%RH
+DUMP slot=0x00000014 seq=0x00000C14 temp=22.25C pressure=96807Pa humidity=44.70%RH
+DUMP slot=0x00000015 seq=0x00000C15 temp=22.25C pressure=96807Pa humidity=44.80%RH
+DUMP slot=0x00000016 seq=0x00000C16 temp=22.25C pressure=96810Pa humidity=44.74%RH
+DUMP slot=0x00000017 seq=0x00000C17 temp=22.24C pressure=96809Pa humidity=44.89%RH
+DUMP slot=0x00000018 seq=0x00000C18 temp=22.25C pressure=96816Pa humidity=44.83%RH
+SAMPLE tick=0x000C67C8 seq=0x00000CB3 temp=22.27C pressure=96812Pa humidity=45.31%RH
+APPEND VERIFIED slot=0x000000B3 seq=0x00000CB3
+DUMP slot=0x00000019 seq=0x00000C19 temp=22.25C pressure=96807Pa humidity=44.79%RH
+DUMP slot=0x0000001A seq=0x00000C1A temp=22.24C pressure=96804Pa humidity=44.72%RH
+DUMP slot=0x0000001B seq=0x00000C1B temp=22.25C pressure=96813Pa humidity=44.85%RH
+DUMP slot=0x0000001C seq=0x00000C1C temp=22.24C pressure=96806Pa humidity=44.96%RH
+DUMP slot=0x0000001D seq=0x00000C1D temp=22.25C pressure=96805Pa humidity=44.79%RH
+DUMP slot=0x0000001E seq=0x00000C1E temp=22.25C pressure=96802Pa humidity=44.83%RH
+DUMP slot=0x0000001F seq=0x00000C1F temp=22.24C pressure=96807Pa humidity=44.43%RH
+DUMP slot=0x00000020 seq=0x00000C20 temp=22.25C pressure=96807Pa humidity=44.76%RH
+DUMP slot=0x00000021 seq=0x00000C21 temp=22.24C pressure=96798Pa humidity=44.50%RH
+DUMP slot=0x00000022 seq=0x00000C22 temp=22.25C pressure=96810Pa humidity=44.79%RH
+DUMP slot=0x00000023 seq=0x00000C23 temp=22.25C pressure=96807Pa humidity=44.86%RH
+DUMP slot=0x00000024 seq=0x00000C24 temp=22.24C pressure=96806Pa humidity=44.67%RH
+DUMP slot=0x00000025 seq=0x00000C25 temp=22.26C pressure=96804Pa humidity=44.78%RH
+DUMP slot=0x00000026 seq=0x00000C26 temp=22.25C pressure=96805Pa humidity=44.79%RH
+DUMP slot=0x00000027 seq=0x00000C27 temp=22.25C pressure=96805Pa humidity=44.75%RH
+DUMP slot=0x00000028 seq=0x00000C28 temp=22.24C pressure=96815Pa humidity=44.54%RH
+DUMP slot=0x00000029 seq=0x00000C29 temp=22.25C pressure=96805Pa humidity=44.83%RH
+DUMP slot=0x0000002A seq=0x00000C2A temp=22.24C pressure=96807Pa humidity=44.64%RH
+DUMP slot=0x0000002B seq=0x00000C2B temp=22.25C pressure=96807Pa humidity=44.75%RH
+DUMP slot=0x0000002C seq=0x00000C2C temp=22.25C pressure=96810Pa humidity=44.82%RH
+DUMP slot=0x0000002D seq=0x00000C2D temp=22.26C pressure=96806Pa humidity=44.70%RH
+DUMP slot=0x0000002E seq=0x00000C2E temp=22.25C pressure=96807Pa humidity=44.87%RH
+DUMP slot=0x0000002F seq=0x00000C2F temp=22.25C pressure=96799Pa humidity=44.95%RH
+DUMP slot=0x00000030 seq=0x00000C30 temp=22.25C pressure=96814Pa humidity=44.82%RH
+DUMP slot=0x00000031 seq=0x00000C31 temp=22.25C pressure=96805Pa humidity=45.00%RH
+DUMP slot=0x00000032 seq=0x00000C32 temp=22.25C pressure=96805Pa humidity=44.85%RH
+DUMP slot=0x00000033 seq=0x00000C33 temp=22.26C pressure=96806Pa humidity=44.71%RH
+DUMP slot=0x00000034 seq=0x00000C34 temp=22.26C pressure=96809Pa humidity=44.90%RH
+DUMP slot=0x00000035 seq=0x00000C35 temp=22.25C pressure=96805Pa humidity=44.87%RH
+DUMP slot=0x00000036 seq=0x00000C36 temp=22.25C pressure=96817Pa humidity=44.79%RH
+DUMP slot=0x00000037 seq=0x00000C37 temp=22.25C pressure=96805Pa humidity=44.86%RH
+SAMPLE tick=0x000C68C2 seq=0x00000CB4 temp=22.28C pressure=96810Pa humidity=45.22%RH
+APPEND VERIFIED slot=0x000000B4 seq=0x00000CB4
+DUMP slot=0x00000038 seq=0x00000C38 temp=22.26C pressure=96806Pa humidity=44.74%RH
+DUMP slot=0x00000039 seq=0x00000C39 temp=22.26C pressure=96813Pa humidity=44.85%RH
+DUMP slot=0x0000003A seq=0x00000C3A temp=22.26C pressure=96812Pa humidity=44.82%RH
+DUMP slot=0x0000003B seq=0x00000C3B temp=22.26C pressure=96806Pa humidity=44.58%RH
+DUMP slot=0x0000003C seq=0x00000C3C temp=22.26C pressure=96818Pa humidity=44.95%RH
+DUMP slot=0x0000003D seq=0x00000C3D temp=22.25C pressure=96816Pa humidity=44.85%RH
+DUMP slot=0x0000003E seq=0x00000C3E temp=22.26C pressure=96806Pa humidity=44.82%RH
+DUMP slot=0x0000003F seq=0x00000C3F temp=22.25C pressure=96808Pa humidity=44.71%RH
+DUMP slot=0x00000040 seq=0x00000C40 temp=22.26C pressure=96806Pa humidity=44.85%RH
+DUMP slot=0x00000041 seq=0x00000C41 temp=22.26C pressure=96809Pa humidity=44.76%RH
+DUMP slot=0x00000042 seq=0x00000C42 temp=22.26C pressure=96809Pa humidity=44.79%RH
+DUMP slot=0x00000043 seq=0x00000C43 temp=22.25C pressure=96811Pa humidity=44.53%RH
+DUMP slot=0x00000044 seq=0x00000C44 temp=22.25C pressure=96803Pa humidity=44.94%RH
+DUMP slot=0x00000045 seq=0x00000C45 temp=22.26C pressure=96806Pa humidity=44.51%RH
+DUMP slot=0x00000046 seq=0x00000C46 temp=22.25C pressure=96802Pa humidity=44.87%RH
+DUMP slot=0x00000047 seq=0x00000C47 temp=22.25C pressure=96805Pa humidity=44.95%RH
+DUMP slot=0x00000048 seq=0x00000C48 temp=22.25C pressure=96803Pa humidity=44.49%RH
+DUMP slot=0x00000049 seq=0x00000C49 temp=22.25C pressure=96805Pa humidity=44.71%RH
+DUMP slot=0x0000004A seq=0x00000C4A temp=22.25C pressure=96808Pa humidity=44.70%RH
+DUMP slot=0x0000004B seq=0x00000C4B temp=22.26C pressure=96806Pa humidity=44.74%RH
+DUMP slot=0x0000004C seq=0x00000C4C temp=22.26C pressure=96806Pa humidity=44.72%RH
+DUMP slot=0x0000004D seq=0x00000C4D temp=22.25C pressure=96805Pa humidity=44.75%RH
+DUMP slot=0x0000004E seq=0x00000C4E temp=22.26C pressure=96807Pa humidity=44.84%RH
+DUMP slot=0x0000004F seq=0x00000C4F temp=22.26C pressure=96804Pa humidity=44.78%RH
+DUMP slot=0x00000050 seq=0x00000C50 temp=22.26C pressure=96801Pa humidity=44.74%RH
+DUMP slot=0x00000051 seq=0x00000C51 temp=22.26C pressure=96804Pa humidity=44.52%RH
+DUMP slot=0x00000052 seq=0x00000C52 temp=22.26C pressure=96806Pa humidity=44.85%RH
+DUMP slot=0x00000053 seq=0x00000C53 temp=22.25C pressure=96805Pa humidity=44.77%RH
+DUMP slot=0x00000054 seq=0x00000C54 temp=22.26C pressure=96806Pa humidity=44.82%RH
+DUMP slot=0x00000055 seq=0x00000C55 temp=22.25C pressure=96805Pa humidity=44.53%RH
+DUMP slot=0x00000056 seq=0x00000C56 temp=22.26C pressure=96812Pa humidity=44.78%RH
+SAMPLE tick=0x000C69BC seq=0x00000CB5 temp=22.27C pressure=96803Pa humidity=45.31%RH
+APPEND VERIFIED slot=0x000000B5 seq=0x00000CB5
+DUMP slot=0x00000057 seq=0x00000C57 temp=22.25C pressure=96816Pa humidity=44.79%RH
+DUMP slot=0x00000058 seq=0x00000C58 temp=22.25C pressure=96807Pa humidity=45.10%RH
+DUMP slot=0x00000059 seq=0x00000C59 temp=22.25C pressure=96807Pa humidity=44.67%RH
+DUMP slot=0x0000005A seq=0x00000C5A temp=22.25C pressure=96811Pa humidity=44.50%RH
+DUMP slot=0x0000005B seq=0x00000C5B temp=22.25C pressure=96811Pa humidity=44.61%RH
+DUMP slot=0x0000005C seq=0x00000C5C temp=22.25C pressure=96807Pa humidity=44.66%RH
+DUMP slot=0x0000005D seq=0x00000C5D temp=22.25C pressure=96805Pa humidity=44.68%RH
+DUMP slot=0x0000005E seq=0x00000C5E temp=22.24C pressure=96815Pa humidity=44.86%RH
+DUMP slot=0x0000005F seq=0x00000C5F temp=22.25C pressure=96807Pa humidity=44.66%RH
+DUMP slot=0x00000060 seq=0x00000C60 temp=22.24C pressure=96804Pa humidity=44.92%RH
+DUMP slot=0x00000061 seq=0x00000C61 temp=22.24C pressure=96807Pa humidity=44.71%RH
+DUMP slot=0x00000062 seq=0x00000C62 temp=22.25C pressure=96807Pa humidity=44.70%RH
+DUMP slot=0x00000063 seq=0x00000C63 temp=22.25C pressure=96805Pa humidity=44.59%RH
+DUMP slot=0x00000064 seq=0x00000C64 temp=22.25C pressure=96810Pa humidity=44.80%RH
+DUMP slot=0x00000065 seq=0x00000C65 temp=22.25C pressure=96811Pa humidity=44.67%RH
+DUMP slot=0x00000066 seq=0x00000C66 temp=22.25C pressure=96805Pa humidity=44.84%RH
+DUMP slot=0x00000067 seq=0x00000C67 temp=22.25C pressure=96807Pa humidity=44.79%RH
+DUMP slot=0x00000068 seq=0x00000C68 temp=22.25C pressure=96805Pa humidity=44.77%RH
+DUMP slot=0x00000069 seq=0x00000C69 temp=22.25C pressure=96811Pa humidity=44.52%RH
+DUMP slot=0x0000006A seq=0x00000C6A temp=22.25C pressure=96807Pa humidity=44.76%RH
+DUMP slot=0x0000006B seq=0x00000C6B temp=22.25C pressure=96814Pa humidity=44.79%RH
+DUMP slot=0x0000006C seq=0x00000C6C temp=22.25C pressure=96808Pa humidity=44.77%RH
+DUMP slot=0x0000006D seq=0x00000C6D temp=22.25C pressure=96805Pa humidity=44.83%RH
+DUMP slot=0x0000006E seq=0x00000C6E temp=22.24C pressure=96807Pa humidity=44.51%RH
+DUMP slot=0x0000006F seq=0x00000C6F temp=22.25C pressure=96799Pa humidity=45.02%RH
+DUMP slot=0x00000070 seq=0x00000C70 temp=22.25C pressure=96808Pa humidity=44.99%RH
+DUMP slot=0x00000071 seq=0x00000C71 temp=22.25C pressure=96808Pa humidity=44.71%RH
+DUMP slot=0x00000072 seq=0x00000C72 temp=22.25C pressure=96816Pa humidity=44.71%RH
+DUMP slot=0x00000073 seq=0x00000C73 temp=22.25C pressure=96803Pa humidity=44.71%RH
+DUMP slot=0x00000074 seq=0x00000C74 temp=22.25C pressure=96807Pa humidity=44.91%RH
+DUMP slot=0x00000075 seq=0x00000C75 temp=22.25C pressure=96805Pa humidity=44.76%RH
+SAMPLE tick=0x000C6AB6 seq=0x00000CB6 temp=22.27C pressure=96806Pa humidity=45.32%RH
+APPEND VERIFIED slot=0x000000B6 seq=0x00000CB6
+DUMP slot=0x00000076 seq=0x00000C76 temp=22.25C pressure=96808Pa humidity=44.57%RH
+DUMP slot=0x00000077 seq=0x00000C77 temp=22.25C pressure=96803Pa humidity=44.78%RH
+DUMP slot=0x00000078 seq=0x00000C78 temp=22.26C pressure=96809Pa humidity=44.58%RH
+DUMP slot=0x00000079 seq=0x00000C79 temp=22.27C pressure=96808Pa humidity=44.50%RH
+DUMP slot=0x0000007A seq=0x00000C7A temp=22.26C pressure=96812Pa humidity=44.76%RH
+DUMP slot=0x0000007B seq=0x00000C7B temp=22.25C pressure=96811Pa humidity=44.76%RH
+DUMP slot=0x0000007C seq=0x00000C7C temp=22.26C pressure=96817Pa humidity=44.84%RH
+DUMP slot=0x0000007D seq=0x00000C7D temp=22.25C pressure=96817Pa humidity=44.76%RH
+DUMP slot=0x0000007E seq=0x00000C7E temp=22.26C pressure=96812Pa humidity=44.72%RH
+DUMP slot=0x0000007F seq=0x00000C7F temp=22.26C pressure=96809Pa humidity=44.72%RH
+DUMP slot=0x00000080 seq=0x00000C80 temp=22.26C pressure=96806Pa humidity=44.71%RH
+DUMP slot=0x00000081 seq=0x00000C81 temp=22.26C pressure=96801Pa humidity=44.69%RH
+DUMP slot=0x00000082 seq=0x00000C82 temp=22.26C pressure=96806Pa humidity=44.51%RH
+DUMP slot=0x00000083 seq=0x00000C83 temp=22.26C pressure=96807Pa humidity=44.73%RH
+DUMP slot=0x00000084 seq=0x00000C84 temp=22.26C pressure=96812Pa humidity=44.43%RH
+DUMP slot=0x00000085 seq=0x00000C85 temp=22.26C pressure=96815Pa humidity=44.41%RH
+DUMP slot=0x00000086 seq=0x00000C86 temp=22.25C pressure=96807Pa humidity=44.66%RH
+DUMP slot=0x00000087 seq=0x00000C87 temp=22.27C pressure=96808Pa humidity=44.42%RH
+DUMP slot=0x00000088 seq=0x00000C88 temp=22.26C pressure=96806Pa humidity=44.83%RH
+DUMP slot=0x00000089 seq=0x00000C89 temp=22.26C pressure=96813Pa humidity=44.71%RH
+DUMP slot=0x0000008A seq=0x00000C8A temp=22.26C pressure=96804Pa humidity=44.41%RH
+DUMP slot=0x0000008B seq=0x00000C8B temp=22.27C pressure=96811Pa humidity=44.67%RH
+DUMP slot=0x0000008C seq=0x00000C8C temp=22.26C pressure=96804Pa humidity=44.65%RH
+DUMP slot=0x0000008D seq=0x00000C8D temp=22.26C pressure=96813Pa humidity=44.73%RH
+DUMP slot=0x0000008E seq=0x00000C8E temp=22.27C pressure=96802Pa humidity=44.77%RH
+DUMP slot=0x0000008F seq=0x00000C8F temp=22.26C pressure=96807Pa humidity=44.58%RH
+DUMP slot=0x00000090 seq=0x00000C90 temp=22.27C pressure=96814Pa humidity=44.59%RH
+DUMP slot=0x00000091 seq=0x00000C91 temp=22.26C pressure=96807Pa humidity=44.43%RH
+DUMP slot=0x00000092 seq=0x00000C92 temp=22.27C pressure=96808Pa humidity=45.04%RH
+DUMP slot=0x00000093 seq=0x00000C93 temp=22.25C pressure=96803Pa humidity=44.71%RH
+DUMP slot=0x00000094 seq=0x00000C94 temp=22.27C pressure=96805Pa humidity=44.62%RH
+SAMPLE tick=0x000C6BB0 seq=0x00000CB7 temp=22.28C pressure=96807Pa humidity=45.34%RH
+APPEND VERIFIED slot=0x000000B7 seq=0x00000CB7
+DUMP slot=0x00000095 seq=0x00000C95 temp=22.26C pressure=96807Pa humidity=44.75%RH
+DUMP slot=0x00000096 seq=0x00000C96 temp=22.27C pressure=96814Pa humidity=44.69%RH
+DUMP slot=0x00000097 seq=0x00000C97 temp=22.26C pressure=96812Pa humidity=44.50%RH
+DUMP slot=0x00000098 seq=0x00000C98 temp=22.26C pressure=96807Pa humidity=44.78%RH
+DUMP slot=0x00000099 seq=0x00000C99 temp=22.27C pressure=96808Pa humidity=44.74%RH
+DUMP slot=0x0000009A seq=0x00000C9A temp=22.26C pressure=96804Pa humidity=44.83%RH
+DUMP slot=0x0000009B seq=0x00000C9B temp=22.26C pressure=96806Pa humidity=44.91%RH
+DUMP slot=0x0000009C seq=0x00000C9C temp=22.27C pressure=96808Pa humidity=44.92%RH
+DUMP slot=0x0000009D seq=0x00000C9D temp=22.26C pressure=96799Pa humidity=44.95%RH
+DUMP slot=0x0000009E seq=0x00000C9E temp=22.27C pressure=96803Pa humidity=45.10%RH
+DUMP slot=0x0000009F seq=0x00000C9F temp=22.26C pressure=96809Pa humidity=44.91%RH
+DUMP slot=0x000000A0 seq=0x00000CA0 temp=22.26C pressure=96799Pa humidity=44.78%RH
+DUMP slot=0x000000A1 seq=0x00000CA1 temp=22.27C pressure=96809Pa humidity=44.86%RH
+DUMP slot=0x000000A2 seq=0x00000CA2 temp=22.26C pressure=96802Pa humidity=45.06%RH
+DUMP slot=0x000000A3 seq=0x00000CA3 temp=22.28C pressure=96810Pa humidity=45.35%RH
+DUMP slot=0x000000A4 seq=0x00000CA4 temp=22.26C pressure=96801Pa humidity=44.99%RH
+DUMP slot=0x000000A5 seq=0x00000CA5 temp=22.27C pressure=96806Pa humidity=44.95%RH
+DUMP slot=0x000000A6 seq=0x00000CA6 temp=22.27C pressure=96811Pa humidity=45.21%RH
+DUMP slot=0x000000A7 seq=0x00000CA7 temp=22.26C pressure=96806Pa humidity=45.24%RH
+DUMP slot=0x000000A8 seq=0x00000CA8 temp=22.27C pressure=96814Pa humidity=45.27%RH
+DUMP slot=0x000000A9 seq=0x00000CA9 temp=22.27C pressure=96805Pa humidity=45.01%RH
+DUMP slot=0x000000AA seq=0x00000CAA temp=22.28C pressure=96810Pa humidity=45.26%RH
+DUMP slot=0x000000AB seq=0x00000CAB temp=22.27C pressure=96808Pa humidity=45.58%RH
+DUMP slot=0x000000AC seq=0x00000CAC temp=22.27C pressure=96808Pa humidity=45.29%RH
+DUMP slot=0x000000AD seq=0x00000CAD temp=22.27C pressure=96805Pa humidity=45.36%RH
+DUMP slot=0x000000AE seq=0x00000CAE temp=22.27C pressure=96811Pa humidity=45.20%RH
+DUMP slot=0x000000AF seq=0x00000CAF temp=22.27C pressure=96806Pa humidity=45.37%RH
+DUMP slot=0x000000B0 seq=0x00000CB0 temp=22.27C pressure=96803Pa humidity=45.52%RH
+DUMP slot=0x000000B1 seq=0x00000CB1 temp=22.27C pressure=96811Pa humidity=45.17%RH
+DUMP slot=0x000000B2 seq=0x00000CB2 temp=22.27C pressure=96809Pa humidity=45.23%RH
+DUMP slot=0x000000B3 seq=0x00000CB3 temp=22.27C pressure=96812Pa humidity=45.31%RH
+SAMPLE tick=0x000C6CAA seq=0x00000CB8 temp=22.27C pressure=96803Pa humidity=45.27%RH
+APPEND VERIFIED slot=0x000000B8 seq=0x00000CB8
+DUMP slot=0x000000B4 seq=0x00000CB4 temp=22.28C pressure=96810Pa humidity=45.22%RH
+DUMP slot=0x000000B5 seq=0x00000CB5 temp=22.27C pressure=96803Pa humidity=45.31%RH
+DUMP slot=0x000000B6 seq=0x00000CB6 temp=22.27C pressure=96806Pa humidity=45.32%RH
+DUMP slot=0x000000B7 seq=0x00000CB7 temp=22.28C pressure=96807Pa humidity=45.34%RH
+DUMP slot=0x000000B8 seq=0x00000CB8 temp=22.27C pressure=96803Pa humidity=45.27%RH
+DUMP slot=0x00000200 seq=0x00000A00 temp=22.23C pressure=96804Pa humidity=44.82%RH
+DUMP slot=0x00000201 seq=0x00000A01 temp=22.22C pressure=96812Pa humidity=44.81%RH
+DUMP slot=0x00000202 seq=0x00000A02 temp=22.22C pressure=96800Pa humidity=44.95%RH
+DUMP slot=0x00000203 seq=0x00000A03 temp=22.23C pressure=96807Pa humidity=44.67%RH
+DUMP slot=0x00000204 seq=0x00000A04 temp=22.23C pressure=96807Pa humidity=44.96%RH
+DUMP slot=0x00000205 seq=0x00000A05 temp=22.23C pressure=96808Pa humidity=44.88%RH
+DUMP slot=0x00000206 seq=0x00000A06 temp=22.23C pressure=96807Pa humidity=45.23%RH
+DUMP slot=0x00000207 seq=0x00000A07 temp=22.23C pressure=96802Pa humidity=45.02%RH
+DUMP slot=0x00000208 seq=0x00000A08 temp=22.22C pressure=96809Pa humidity=45.02%RH
+DUMP slot=0x00000209 seq=0x00000A09 temp=22.23C pressure=96805Pa humidity=45.27%RH
+DUMP slot=0x0000020A seq=0x00000A0A temp=22.23C pressure=96804Pa humidity=45.04%RH
+DUMP slot=0x0000020B seq=0x00000A0B temp=22.22C pressure=96802Pa humidity=44.97%RH
+DUMP slot=0x0000020C seq=0x00000A0C temp=22.22C pressure=96808Pa humidity=44.86%RH
+DUMP slot=0x0000020D seq=0x00000A0D temp=22.23C pressure=96799Pa humidity=44.94%RH
+DUMP slot=0x0000020E seq=0x00000A0E temp=22.23C pressure=96804Pa humidity=45.00%RH
+DUMP slot=0x0000020F seq=0x00000A0F temp=22.22C pressure=96794Pa humidity=44.94%RH
+DUMP slot=0x00000210 seq=0x00000A10 temp=22.23C pressure=96804Pa humidity=44.94%RH
+DUMP slot=0x00000211 seq=0x00000A11 temp=22.23C pressure=96804Pa humidity=44.95%RH
+DUMP slot=0x00000212 seq=0x00000A12 temp=22.23C pressure=96807Pa humidity=44.75%RH
+DUMP slot=0x00000213 seq=0x00000A13 temp=22.22C pressure=96811Pa humidity=44.89%RH
+DUMP slot=0x00000214 seq=0x00000A14 temp=22.22C pressure=96803Pa humidity=45.18%RH
+SAMPLE tick=0x000C6DA4 seq=0x00000CB9 temp=22.27C pressure=96802Pa humidity=45.21%RH
+APPEND VERIFIED slot=0x000000B9 seq=0x00000CB9
+DUMP slot=0x00000215 seq=0x00000A15 temp=22.22C pressure=96812Pa humidity=44.77%RH
+DUMP slot=0x00000216 seq=0x00000A16 temp=22.22C pressure=96797Pa humidity=44.83%RH
+DUMP slot=0x00000217 seq=0x00000A17 temp=22.22C pressure=96812Pa humidity=44.72%RH
+DUMP slot=0x00000218 seq=0x00000A18 temp=22.22C pressure=96800Pa humidity=44.62%RH
+DUMP slot=0x00000219 seq=0x00000A19 temp=22.22C pressure=96812Pa humidity=45.05%RH
+DUMP slot=0x0000021A seq=0x00000A1A temp=22.22C pressure=96800Pa humidity=44.87%RH
+DUMP slot=0x0000021B seq=0x00000A1B temp=22.23C pressure=96804Pa humidity=44.80%RH
+DUMP slot=0x0000021C seq=0x00000A1C temp=22.22C pressure=96806Pa humidity=45.15%RH
+DUMP slot=0x0000021D seq=0x00000A1D temp=22.23C pressure=96804Pa humidity=45.11%RH
+DUMP slot=0x0000021E seq=0x00000A1E temp=22.23C pressure=96805Pa humidity=44.80%RH
+DUMP slot=0x0000021F seq=0x00000A1F temp=22.22C pressure=96812Pa humidity=44.84%RH
+DUMP slot=0x00000220 seq=0x00000A20 temp=22.22C pressure=96803Pa humidity=45.01%RH
+DUMP slot=0x00000221 seq=0x00000A21 temp=22.22C pressure=96800Pa humidity=44.68%RH
+DUMP slot=0x00000222 seq=0x00000A22 temp=22.23C pressure=96801Pa humidity=44.92%RH
+DUMP slot=0x00000223 seq=0x00000A23 temp=22.22C pressure=96800Pa humidity=44.86%RH
+DUMP slot=0x00000224 seq=0x00000A24 temp=22.23C pressure=96802Pa humidity=44.64%RH
+DUMP slot=0x00000225 seq=0x00000A25 temp=22.23C pressure=96808Pa humidity=44.96%RH
+DUMP slot=0x00000226 seq=0x00000A26 temp=22.22C pressure=96806Pa humidity=45.05%RH
+DUMP slot=0x00000227 seq=0x00000A27 temp=22.23C pressure=96801Pa humidity=44.92%RH
+DUMP slot=0x00000228 seq=0x00000A28 temp=22.23C pressure=96802Pa humidity=44.79%RH
+DUMP slot=0x00000229 seq=0x00000A29 temp=22.23C pressure=96802Pa humidity=44.90%RH
+DUMP slot=0x0000022A seq=0x00000A2A temp=22.22C pressure=96800Pa humidity=44.93%RH
+DUMP slot=0x0000022B seq=0x00000A2B temp=22.23C pressure=96805Pa humidity=44.88%RH
+DUMP slot=0x0000022C seq=0x00000A2C temp=22.23C pressure=96807Pa humidity=44.90%RH
+DUMP slot=0x0000022D seq=0x00000A2D temp=22.23C pressure=96804Pa humidity=44.98%RH
+DUMP slot=0x0000022E seq=0x00000A2E temp=22.23C pressure=96805Pa humidity=44.89%RH
+DUMP slot=0x0000022F seq=0x00000A2F temp=22.23C pressure=96804Pa humidity=45.15%RH
+DUMP slot=0x00000230 seq=0x00000A30 temp=22.22C pressure=96800Pa humidity=45.07%RH
+DUMP slot=0x00000231 seq=0x00000A31 temp=22.22C pressure=96800Pa humidity=44.85%RH
+DUMP slot=0x00000232 seq=0x00000A32 temp=22.22C pressure=96811Pa humidity=44.74%RH
+DUMP slot=0x00000233 seq=0x00000A33 temp=22.22C pressure=96800Pa humidity=45.04%RH
+SAMPLE tick=0x000C6E9E seq=0x00000CBA temp=22.27C pressure=96808Pa humidity=45.17%RH
+APPEND VERIFIED slot=0x000000BA seq=0x00000CBA
+DUMP slot=0x00000234 seq=0x00000A34 temp=22.22C pressure=96809Pa humidity=45.01%RH
+DUMP slot=0x00000235 seq=0x00000A35 temp=22.23C pressure=96804Pa humidity=44.94%RH
+DUMP slot=0x00000236 seq=0x00000A36 temp=22.23C pressure=96804Pa humidity=44.80%RH
+DUMP slot=0x00000237 seq=0x00000A37 temp=22.21C pressure=96804Pa humidity=45.16%RH
+DUMP slot=0x00000238 seq=0x00000A38 temp=22.22C pressure=96805Pa humidity=44.99%RH
+DUMP slot=0x00000239 seq=0x00000A39 temp=22.23C pressure=96815Pa humidity=44.82%RH
+DUMP slot=0x0000023A seq=0x00000A3A temp=22.22C pressure=96805Pa humidity=44.90%RH
+DUMP slot=0x0000023B seq=0x00000A3B temp=22.22C pressure=96805Pa humidity=45.18%RH
+DUMP slot=0x0000023C seq=0x00000A3C temp=22.22C pressure=96802Pa humidity=45.02%RH
+DUMP slot=0x0000023D seq=0x00000A3D temp=22.23C pressure=96812Pa humidity=45.15%RH
+DUMP slot=0x0000023E seq=0x00000A3E temp=22.22C pressure=96800Pa humidity=45.10%RH
+DUMP slot=0x0000023F seq=0x00000A3F temp=22.22C pressure=96802Pa humidity=45.18%RH
+DUMP slot=0x00000240 seq=0x00000A40 temp=22.22C pressure=96811Pa humidity=44.68%RH
+DUMP slot=0x00000241 seq=0x00000A41 temp=22.23C pressure=96801Pa humidity=44.84%RH
+DUMP slot=0x00000242 seq=0x00000A42 temp=22.23C pressure=96805Pa humidity=45.12%RH
+DUMP slot=0x00000243 seq=0x00000A43 temp=22.22C pressure=96812Pa humidity=44.84%RH
+DUMP slot=0x00000244 seq=0x00000A44 temp=22.23C pressure=96801Pa humidity=44.65%RH
+DUMP slot=0x00000245 seq=0x00000A45 temp=22.22C pressure=96812Pa humidity=44.50%RH
+DUMP slot=0x00000246 seq=0x00000A46 temp=22.23C pressure=96801Pa humidity=44.95%RH
+DUMP slot=0x00000247 seq=0x00000A47 temp=22.23C pressure=96804Pa humidity=44.88%RH
+DUMP slot=0x00000248 seq=0x00000A48 temp=22.22C pressure=96805Pa humidity=44.80%RH
+DUMP slot=0x00000249 seq=0x00000A49 temp=22.22C pressure=96803Pa humidity=44.86%RH
+DUMP slot=0x0000024A seq=0x00000A4A temp=22.22C pressure=96805Pa humidity=44.79%RH
+DUMP slot=0x0000024B seq=0x00000A4B temp=22.22C pressure=96802Pa humidity=44.63%RH
+DUMP slot=0x0000024C seq=0x00000A4C temp=22.22C pressure=96803Pa humidity=45.15%RH
+DUMP slot=0x0000024D seq=0x00000A4D temp=22.23C pressure=96801Pa humidity=44.61%RH
+DUMP slot=0x0000024E seq=0x00000A4E temp=22.22C pressure=96802Pa humidity=44.82%RH
+DUMP slot=0x0000024F seq=0x00000A4F temp=22.21C pressure=96804Pa humidity=44.79%RH
+DUMP slot=0x00000250 seq=0x00000A50 temp=22.21C pressure=96801Pa humidity=44.95%RH
+DUMP slot=0x00000251 seq=0x00000A51 temp=22.22C pressure=96802Pa humidity=45.07%RH
+DUMP slot=0x00000252 seq=0x00000A52 temp=22.22C pressure=96803Pa humidity=45.22%RH
+SAMPLE tick=0x000C6F98 seq=0x00000CBB temp=22.27C pressure=96800Pa humidity=45.06%RH
+APPEND VERIFIED slot=0x000000BB seq=0x00000CBB
+DUMP slot=0x00000253 seq=0x00000A53 temp=22.22C pressure=96811Pa humidity=45.11%RH
+DUMP slot=0x00000254 seq=0x00000A54 temp=22.23C pressure=96801Pa humidity=44.89%RH
+DUMP slot=0x00000255 seq=0x00000A55 temp=22.22C pressure=96812Pa humidity=44.93%RH
+DUMP slot=0x00000256 seq=0x00000A56 temp=22.21C pressure=96810Pa humidity=45.13%RH
+DUMP slot=0x00000257 seq=0x00000A57 temp=22.22C pressure=96805Pa humidity=45.20%RH
+DUMP slot=0x00000258 seq=0x00000A58 temp=22.23C pressure=96804Pa humidity=45.14%RH
+DUMP slot=0x00000259 seq=0x00000A59 temp=22.22C pressure=96811Pa humidity=44.68%RH
+DUMP slot=0x0000025A seq=0x00000A5A temp=22.22C pressure=96806Pa humidity=44.90%RH
+DUMP slot=0x0000025B seq=0x00000A5B temp=22.22C pressure=96802Pa humidity=44.86%RH
+DUMP slot=0x0000025C seq=0x00000A5C temp=22.21C pressure=96807Pa humidity=45.04%RH
+DUMP slot=0x0000025D seq=0x00000A5D temp=22.22C pressure=96805Pa humidity=45.02%RH
+DUMP slot=0x0000025E seq=0x00000A5E temp=22.22C pressure=96813Pa humidity=45.08%RH
+DUMP slot=0x0000025F seq=0x00000A5F temp=22.21C pressure=96804Pa humidity=44.89%RH
+DUMP slot=0x00000260 seq=0x00000A60 temp=22.22C pressure=96811Pa humidity=44.64%RH
+DUMP slot=0x00000261 seq=0x00000A61 temp=22.22C pressure=96802Pa humidity=44.90%RH
+DUMP slot=0x00000262 seq=0x00000A62 temp=22.21C pressure=96801Pa humidity=44.94%RH
+DUMP slot=0x00000263 seq=0x00000A63 temp=22.21C pressure=96802Pa humidity=45.02%RH
+DUMP slot=0x00000264 seq=0x00000A64 temp=22.22C pressure=96816Pa humidity=44.86%RH
+DUMP slot=0x00000265 seq=0x00000A65 temp=22.22C pressure=96811Pa humidity=44.65%RH
+DUMP slot=0x00000266 seq=0x00000A66 temp=22.22C pressure=96800Pa humidity=45.00%RH
+DUMP slot=0x00000267 seq=0x00000A67 temp=22.22C pressure=96811Pa humidity=44.86%RH
+DUMP slot=0x00000268 seq=0x00000A68 temp=22.22C pressure=96805Pa humidity=44.80%RH
+DUMP slot=0x00000269 seq=0x00000A69 temp=22.22C pressure=96802Pa humidity=45.10%RH
+DUMP slot=0x0000026A seq=0x00000A6A temp=22.22C pressure=96805Pa humidity=44.82%RH
+DUMP slot=0x0000026B seq=0x00000A6B temp=22.22C pressure=96806Pa humidity=44.78%RH
+DUMP slot=0x0000026C seq=0x00000A6C temp=22.21C pressure=96810Pa humidity=44.90%RH
+DUMP slot=0x0000026D seq=0x00000A6D temp=22.23C pressure=96805Pa humidity=44.88%RH
+DUMP slot=0x0000026E seq=0x00000A6E temp=22.22C pressure=96800Pa humidity=44.94%RH
+DUMP slot=0x0000026F seq=0x00000A6F temp=22.21C pressure=96807Pa humidity=45.16%RH
+DUMP slot=0x00000270 seq=0x00000A70 temp=22.22C pressure=96806Pa humidity=44.89%RH
+DUMP slot=0x00000271 seq=0x00000A71 temp=22.22C pressure=96812Pa humidity=45.01%RH
+SAMPLE tick=0x000C7092 seq=0x00000CBC temp=22.27C pressure=96806Pa humidity=45.11%RH
+APPEND VERIFIED slot=0x000000BC seq=0x00000CBC
+DUMP slot=0x00000272 seq=0x00000A72 temp=22.23C pressure=96804Pa humidity=44.92%RH
+DUMP slot=0x00000273 seq=0x00000A73 temp=22.23C pressure=96807Pa humidity=44.62%RH
+DUMP slot=0x00000274 seq=0x00000A74 temp=22.22C pressure=96802Pa humidity=44.90%RH
+DUMP slot=0x00000275 seq=0x00000A75 temp=22.22C pressure=96800Pa humidity=44.78%RH
+DUMP slot=0x00000276 seq=0x00000A76 temp=22.23C pressure=96807Pa humidity=45.03%RH
+DUMP slot=0x00000277 seq=0x00000A77 temp=22.22C pressure=96800Pa humidity=44.84%RH
+DUMP slot=0x00000278 seq=0x00000A78 temp=22.22C pressure=96800Pa humidity=44.70%RH
+DUMP slot=0x00000279 seq=0x00000A79 temp=22.23C pressure=96812Pa humidity=44.96%RH
+DUMP slot=0x0000027A seq=0x00000A7A temp=22.23C pressure=96807Pa humidity=44.79%RH
+DUMP slot=0x0000027B seq=0x00000A7B temp=22.22C pressure=96806Pa humidity=44.98%RH
+DUMP slot=0x0000027C seq=0x00000A7C temp=22.23C pressure=96801Pa humidity=44.65%RH
+DUMP slot=0x0000027D seq=0x00000A7D temp=22.22C pressure=96806Pa humidity=45.02%RH
+DUMP slot=0x0000027E seq=0x00000A7E temp=22.23C pressure=96804Pa humidity=44.68%RH
+DUMP slot=0x0000027F seq=0x00000A7F temp=22.23C pressure=96804Pa humidity=44.81%RH
+DUMP slot=0x00000280 seq=0x00000A80 temp=22.22C pressure=96809Pa humidity=44.98%RH
+DUMP slot=0x00000281 seq=0x00000A81 temp=22.21C pressure=96810Pa humidity=45.12%RH
+DUMP slot=0x00000282 seq=0x00000A82 temp=22.22C pressure=96812Pa humidity=45.10%RH
+DUMP slot=0x00000283 seq=0x00000A83 temp=22.22C pressure=96802Pa humidity=44.93%RH
+DUMP slot=0x00000284 seq=0x00000A84 temp=22.22C pressure=96812Pa humidity=44.81%RH
+DUMP slot=0x00000285 seq=0x00000A85 temp=22.22C pressure=96805Pa humidity=45.10%RH
+DUMP slot=0x00000286 seq=0x00000A86 temp=22.22C pressure=96802Pa humidity=44.75%RH
+DUMP slot=0x00000287 seq=0x00000A87 temp=22.22C pressure=96798Pa humidity=45.04%RH
+DUMP slot=0x00000288 seq=0x00000A88 temp=22.22C pressure=96800Pa humidity=44.79%RH
+DUMP slot=0x00000289 seq=0x00000A89 temp=22.23C pressure=96801Pa humidity=44.69%RH
+DUMP slot=0x0000028A seq=0x00000A8A temp=22.22C pressure=96802Pa humidity=44.85%RH
+DUMP slot=0x0000028B seq=0x00000A8B temp=22.22C pressure=96800Pa humidity=44.81%RH
+DUMP slot=0x0000028C seq=0x00000A8C temp=22.22C pressure=96803Pa humidity=44.95%RH
+DUMP slot=0x0000028D seq=0x00000A8D temp=22.22C pressure=96812Pa humidity=44.88%RH
+DUMP slot=0x0000028E seq=0x00000A8E temp=22.21C pressure=96807Pa humidity=44.70%RH
+DUMP slot=0x0000028F seq=0x00000A8F temp=22.23C pressure=96807Pa humidity=45.04%RH
+DUMP slot=0x00000290 seq=0x00000A90 temp=22.22C pressure=96802Pa humidity=44.71%RH
+SAMPLE tick=0x000C718C seq=0x00000CBD temp=22.26C pressure=96807Pa humidity=45.03%RH
+APPEND VERIFIED slot=0x000000BD seq=0x00000CBD
+DUMP slot=0x00000291 seq=0x00000A91 temp=22.22C pressure=96811Pa humidity=44.65%RH
+DUMP slot=0x00000292 seq=0x00000A92 temp=22.21C pressure=96810Pa humidity=44.75%RH
+DUMP slot=0x00000293 seq=0x00000A93 temp=22.22C pressure=96812Pa humidity=44.86%RH
+DUMP slot=0x00000294 seq=0x00000A94 temp=22.21C pressure=96802Pa humidity=44.70%RH
+DUMP slot=0x00000295 seq=0x00000A95 temp=22.22C pressure=96805Pa humidity=44.53%RH
+DUMP slot=0x00000296 seq=0x00000A96 temp=22.21C pressure=96810Pa humidity=44.88%RH
+DUMP slot=0x00000297 seq=0x00000A97 temp=22.22C pressure=96811Pa humidity=45.03%RH
+DUMP slot=0x00000298 seq=0x00000A98 temp=22.22C pressure=96805Pa humidity=44.64%RH
+DUMP slot=0x00000299 seq=0x00000A99 temp=22.21C pressure=96810Pa humidity=44.71%RH
+DUMP slot=0x0000029A seq=0x00000A9A temp=22.22C pressure=96805Pa humidity=45.13%RH
+DUMP slot=0x0000029B seq=0x00000A9B temp=22.22C pressure=96803Pa humidity=44.88%RH
+DUMP slot=0x0000029C seq=0x00000A9C temp=22.20C pressure=96797Pa humidity=45.08%RH
+DUMP slot=0x0000029D seq=0x00000A9D temp=22.22C pressure=96811Pa humidity=44.97%RH
+DUMP slot=0x0000029E seq=0x00000A9E temp=22.21C pressure=96804Pa humidity=44.81%RH
+DUMP slot=0x0000029F seq=0x00000A9F temp=22.21C pressure=96802Pa humidity=45.00%RH
+DUMP slot=0x000002A0 seq=0x00000AA0 temp=22.22C pressure=96809Pa humidity=44.70%RH
+DUMP slot=0x000002A1 seq=0x00000AA1 temp=22.22C pressure=96812Pa humidity=44.73%RH
+DUMP slot=0x000002A2 seq=0x00000AA2 temp=22.22C pressure=96811Pa humidity=44.90%RH
+DUMP slot=0x000002A3 seq=0x00000AA3 temp=22.22C pressure=96805Pa humidity=44.82%RH
+DUMP slot=0x000002A4 seq=0x00000AA4 temp=22.22C pressure=96805Pa humidity=44.89%RH
+DUMP slot=0x000002A5 seq=0x00000AA5 temp=22.22C pressure=96811Pa humidity=44.75%RH
+DUMP slot=0x000002A6 seq=0x00000AA6 temp=22.22C pressure=96808Pa humidity=44.96%RH
+DUMP slot=0x000002A7 seq=0x00000AA7 temp=22.22C pressure=96811Pa humidity=44.77%RH
+DUMP slot=0x000002A8 seq=0x00000AA8 temp=22.21C pressure=96804Pa humidity=44.96%RH
+DUMP slot=0x000002A9 seq=0x00000AA9 temp=22.21C pressure=96809Pa humidity=44.97%RH
+DUMP slot=0x000002AA seq=0x00000AAA temp=22.22C pressure=96802Pa humidity=45.16%RH
+DUMP slot=0x000002AB seq=0x00000AAB temp=22.22C pressure=96805Pa humidity=44.71%RH
+DUMP slot=0x000002AC seq=0x00000AAC temp=22.22C pressure=96811Pa humidity=44.93%RH
+DUMP slot=0x000002AD seq=0x00000AAD temp=22.21C pressure=96810Pa humidity=44.71%RH
+DUMP slot=0x000002AE seq=0x00000AAE temp=22.21C pressure=96804Pa humidity=44.77%RH
+DUMP slot=0x000002AF seq=0x00000AAF temp=22.20C pressure=96800Pa humidity=44.86%RH
+SAMPLE tick=0x000C7286 seq=0x00000CBE temp=22.27C pressure=96805Pa humidity=45.32%RH
+APPEND VERIFIED slot=0x000000BE seq=0x00000CBE
+DUMP slot=0x000002B0 seq=0x00000AB0 temp=22.22C pressure=96808Pa humidity=44.72%RH
+DUMP slot=0x000002B1 seq=0x00000AB1 temp=22.21C pressure=96810Pa humidity=44.82%RH
+DUMP slot=0x000002B2 seq=0x00000AB2 temp=22.22C pressure=96814Pa humidity=44.84%RH
+DUMP slot=0x000002B3 seq=0x00000AB3 temp=22.21C pressure=96802Pa humidity=44.75%RH
+DUMP slot=0x000002B4 seq=0x00000AB4 temp=22.22C pressure=96802Pa humidity=44.91%RH
+DUMP slot=0x000002B5 seq=0x00000AB5 temp=22.23C pressure=96812Pa humidity=44.64%RH
+DUMP slot=0x000002B6 seq=0x00000AB6 temp=22.22C pressure=96813Pa humidity=44.97%RH
+DUMP slot=0x000002B7 seq=0x00000AB7 temp=22.22C pressure=96811Pa humidity=45.06%RH
+DUMP slot=0x000002B8 seq=0x00000AB8 temp=22.21C pressure=96802Pa humidity=44.62%RH
+DUMP slot=0x000002B9 seq=0x00000AB9 temp=22.21C pressure=96810Pa humidity=44.91%RH
+DUMP slot=0x000002BA seq=0x00000ABA temp=22.21C pressure=96815Pa humidity=44.79%RH
+DUMP slot=0x000002BB seq=0x00000ABB temp=22.22C pressure=96805Pa humidity=45.08%RH
+DUMP slot=0x000002BC seq=0x00000ABC temp=22.21C pressure=96810Pa humidity=44.55%RH
+DUMP slot=0x000002BD seq=0x00000ABD temp=22.22C pressure=96811Pa humidity=44.74%RH
+DUMP slot=0x000002BE seq=0x00000ABE temp=22.21C pressure=96804Pa humidity=44.92%RH
+DUMP slot=0x000002BF seq=0x00000ABF temp=22.22C pressure=96811Pa humidity=44.74%RH
+DUMP slot=0x000002C0 seq=0x00000AC0 temp=22.21C pressure=96804Pa humidity=44.74%RH
+DUMP slot=0x000002C1 seq=0x00000AC1 temp=22.21C pressure=96812Pa humidity=45.22%RH
+DUMP slot=0x000002C2 seq=0x00000AC2 temp=22.22C pressure=96802Pa humidity=44.73%RH
+DUMP slot=0x000002C3 seq=0x00000AC3 temp=22.22C pressure=96811Pa humidity=44.78%RH
+DUMP slot=0x000002C4 seq=0x00000AC4 temp=22.22C pressure=96805Pa humidity=44.73%RH
+DUMP slot=0x000002C5 seq=0x00000AC5 temp=22.22C pressure=96805Pa humidity=45.05%RH
+DUMP slot=0x000002C6 seq=0x00000AC6 temp=22.22C pressure=96805Pa humidity=44.90%RH
+DUMP slot=0x000002C7 seq=0x00000AC7 temp=22.21C pressure=96813Pa humidity=45.05%RH
+DUMP slot=0x000002C8 seq=0x00000AC8 temp=22.22C pressure=96811Pa humidity=45.02%RH
+DUMP slot=0x000002C9 seq=0x00000AC9 temp=22.21C pressure=96809Pa humidity=44.90%RH
+DUMP slot=0x000002CA seq=0x00000ACA temp=22.21C pressure=96802Pa humidity=44.88%RH
+DUMP slot=0x000002CB seq=0x00000ACB temp=22.21C pressure=96802Pa humidity=44.88%RH
+DUMP slot=0x000002CC seq=0x00000ACC temp=22.21C pressure=96802Pa humidity=45.11%RH
+DUMP slot=0x000002CD seq=0x00000ACD temp=22.21C pressure=96809Pa humidity=44.80%RH
+DUMP slot=0x000002CE seq=0x00000ACE temp=22.21C pressure=96810Pa humidity=44.87%RH
+SAMPLE tick=0x000C7380 seq=0x00000CBF temp=22.27C pressure=96802Pa humidity=44.96%RH
+APPEND VERIFIED slot=0x000000BF seq=0x00000CBF
+DUMP slot=0x000002CF seq=0x00000ACF temp=22.22C pressure=96805Pa humidity=44.87%RH
+DUMP slot=0x000002D0 seq=0x00000AD0 temp=22.22C pressure=96811Pa humidity=44.57%RH
+DUMP slot=0x000002D1 seq=0x00000AD1 temp=22.22C pressure=96805Pa humidity=44.83%RH
+DUMP slot=0x000002D2 seq=0x00000AD2 temp=22.21C pressure=96802Pa humidity=44.85%RH
+DUMP slot=0x000002D3 seq=0x00000AD3 temp=22.21C pressure=96804Pa humidity=44.97%RH
+DUMP slot=0x000002D4 seq=0x00000AD4 temp=22.21C pressure=96798Pa humidity=44.63%RH
+DUMP slot=0x000002D5 seq=0x00000AD5 temp=22.21C pressure=96812Pa humidity=44.88%RH
+DUMP slot=0x000002D6 seq=0x00000AD6 temp=22.21C pressure=96799Pa humidity=44.81%RH
+DUMP slot=0x000002D7 seq=0x00000AD7 temp=22.21C pressure=96801Pa humidity=44.80%RH
+DUMP slot=0x000002D8 seq=0x00000AD8 temp=22.21C pressure=96799Pa humidity=44.77%RH
+DUMP slot=0x000002D9 seq=0x00000AD9 temp=22.22C pressure=96800Pa humidity=45.18%RH
+DUMP slot=0x000002DA seq=0x00000ADA temp=22.21C pressure=96802Pa humidity=44.95%RH
+DUMP slot=0x000002DB seq=0x00000ADB temp=22.22C pressure=96805Pa humidity=45.07%RH
+DUMP slot=0x000002DC seq=0x00000ADC temp=22.22C pressure=96809Pa humidity=44.98%RH
+DUMP slot=0x000002DD seq=0x00000ADD temp=22.21C pressure=96810Pa humidity=44.85%RH
+DUMP slot=0x000002DE seq=0x00000ADE temp=22.21C pressure=96804Pa humidity=44.99%RH
+DUMP slot=0x000002DF seq=0x00000ADF temp=22.21C pressure=96810Pa humidity=44.87%RH
+DUMP slot=0x000002E0 seq=0x00000AE0 temp=22.22C pressure=96803Pa humidity=44.94%RH
+DUMP slot=0x000002E1 seq=0x00000AE1 temp=22.21C pressure=96810Pa humidity=44.98%RH
+DUMP slot=0x000002E2 seq=0x00000AE2 temp=22.22C pressure=96806Pa humidity=44.90%RH
+DUMP slot=0x000002E3 seq=0x00000AE3 temp=22.22C pressure=96805Pa humidity=44.69%RH
+DUMP slot=0x000002E4 seq=0x00000AE4 temp=22.21C pressure=96804Pa humidity=44.70%RH
+DUMP slot=0x000002E5 seq=0x00000AE5 temp=22.22C pressure=96805Pa humidity=44.77%RH
+DUMP slot=0x000002E6 seq=0x00000AE6 temp=22.21C pressure=96810Pa humidity=44.97%RH
+DUMP slot=0x000002E7 seq=0x00000AE7 temp=22.22C pressure=96811Pa humidity=44.82%RH
+DUMP slot=0x000002E8 seq=0x00000AE8 temp=22.21C pressure=96804Pa humidity=44.95%RH
+DUMP slot=0x000002E9 seq=0x00000AE9 temp=22.21C pressure=96810Pa humidity=44.58%RH
+DUMP slot=0x000002EA seq=0x00000AEA temp=22.22C pressure=96800Pa humidity=44.83%RH
+DUMP slot=0x000002EB seq=0x00000AEB temp=22.21C pressure=96801Pa humidity=44.80%RH
+DUMP slot=0x000002EC seq=0x00000AEC temp=22.21C pressure=96809Pa humidity=44.96%RH
+DUMP slot=0x000002ED seq=0x00000AED temp=22.22C pressure=96805Pa humidity=44.80%RH
+SAMPLE tick=0x000C747A seq=0x00000CC0 temp=22.26C pressure=96807Pa humidity=45.10%RH
+APPEND VERIFIED slot=0x000000C0 seq=0x00000CC0
+DUMP slot=0x000002EE seq=0x00000AEE temp=22.22C pressure=96811Pa humidity=44.80%RH
+DUMP slot=0x000002EF seq=0x00000AEF temp=22.22C pressure=96803Pa humidity=44.98%RH
+DUMP slot=0x000002F0 seq=0x00000AF0 temp=22.22C pressure=96802Pa humidity=44.93%RH
+DUMP slot=0x000002F1 seq=0x00000AF1 temp=22.21C pressure=96801Pa humidity=44.87%RH
+DUMP slot=0x000002F2 seq=0x00000AF2 temp=22.22C pressure=96802Pa humidity=44.83%RH
+DUMP slot=0x000002F3 seq=0x00000AF3 temp=22.22C pressure=96802Pa humidity=45.11%RH
+DUMP slot=0x000002F4 seq=0x00000AF4 temp=22.21C pressure=96809Pa humidity=44.69%RH
+DUMP slot=0x000002F5 seq=0x00000AF5 temp=22.22C pressure=96800Pa humidity=44.69%RH
+DUMP slot=0x000002F6 seq=0x00000AF6 temp=22.22C pressure=96812Pa humidity=44.86%RH
+DUMP slot=0x000002F7 seq=0x00000AF7 temp=22.22C pressure=96806Pa humidity=45.00%RH
+DUMP slot=0x000002F8 seq=0x00000AF8 temp=22.22C pressure=96802Pa humidity=45.07%RH
+DUMP slot=0x000002F9 seq=0x00000AF9 temp=22.22C pressure=96806Pa humidity=45.15%RH
+DUMP slot=0x000002FA seq=0x00000AFA temp=22.23C pressure=96812Pa humidity=44.70%RH
+DUMP slot=0x000002FB seq=0x00000AFB temp=22.23C pressure=96804Pa humidity=45.06%RH
+DUMP slot=0x000002FC seq=0x00000AFC temp=22.22C pressure=96800Pa humidity=45.29%RH
+DUMP slot=0x000002FD seq=0x00000AFD temp=22.22C pressure=96808Pa humidity=45.06%RH
+DUMP slot=0x000002FE seq=0x00000AFE temp=22.22C pressure=96803Pa humidity=45.11%RH
+DUMP slot=0x000002FF seq=0x00000AFF temp=22.23C pressure=96807Pa humidity=45.00%RH
+DUMP slot=0x00000300 seq=0x00000B00 temp=22.23C pressure=96801Pa humidity=45.38%RH
+DUMP slot=0x00000301 seq=0x00000B01 temp=22.23C pressure=96807Pa humidity=45.32%RH
+DUMP slot=0x00000302 seq=0x00000B02 temp=22.23C pressure=96801Pa humidity=45.13%RH
+DUMP slot=0x00000303 seq=0x00000B03 temp=22.23C pressure=96802Pa humidity=45.18%RH
+DUMP slot=0x00000304 seq=0x00000B04 temp=22.22C pressure=96800Pa humidity=45.18%RH
+DUMP slot=0x00000305 seq=0x00000B05 temp=22.23C pressure=96808Pa humidity=45.10%RH
+DUMP slot=0x00000306 seq=0x00000B06 temp=22.23C pressure=96804Pa humidity=45.00%RH
+DUMP slot=0x00000307 seq=0x00000B07 temp=22.22C pressure=96803Pa humidity=45.14%RH
+DUMP slot=0x00000308 seq=0x00000B08 temp=22.23C pressure=96807Pa humidity=45.35%RH
+DUMP slot=0x00000309 seq=0x00000B09 temp=22.23C pressure=96801Pa humidity=44.96%RH
+DUMP slot=0x0000030A seq=0x00000B0A temp=22.23C pressure=96802Pa humidity=45.19%RH
+DUMP slot=0x0000030B seq=0x00000B0B temp=22.23C pressure=96796Pa humidity=45.10%RH
+DUMP slot=0x0000030C seq=0x00000B0C temp=22.23C pressure=96808Pa humidity=45.00%RH
+SAMPLE tick=0x000C7574 seq=0x00000CC1 temp=22.27C pressure=96805Pa humidity=44.90%RH
+APPEND VERIFIED slot=0x000000C1 seq=0x00000CC1
+DUMP slot=0x0000030D seq=0x00000B0D temp=22.23C pressure=96801Pa humidity=44.96%RH
+DUMP slot=0x0000030E seq=0x00000B0E temp=22.23C pressure=96801Pa humidity=45.39%RH
+DUMP slot=0x0000030F seq=0x00000B0F temp=22.23C pressure=96802Pa humidity=45.06%RH
+DUMP slot=0x00000310 seq=0x00000B10 temp=22.24C pressure=96809Pa humidity=44.85%RH
+DUMP slot=0x00000311 seq=0x00000B11 temp=22.23C pressure=96802Pa humidity=45.14%RH
+DUMP slot=0x00000312 seq=0x00000B12 temp=22.24C pressure=96807Pa humidity=45.18%RH
+DUMP slot=0x00000313 seq=0x00000B13 temp=22.23C pressure=96805Pa humidity=45.01%RH
+DUMP slot=0x00000314 seq=0x00000B14 temp=22.24C pressure=96803Pa humidity=45.14%RH
+DUMP slot=0x00000315 seq=0x00000B15 temp=22.24C pressure=96806Pa humidity=45.29%RH
+DUMP slot=0x00000316 seq=0x00000B16 temp=22.23C pressure=96813Pa humidity=44.98%RH
+DUMP slot=0x00000317 seq=0x00000B17 temp=22.23C pressure=96804Pa humidity=45.14%RH
+DUMP slot=0x00000318 seq=0x00000B18 temp=22.24C pressure=96806Pa humidity=44.96%RH
+DUMP slot=0x00000319 seq=0x00000B19 temp=22.24C pressure=96804Pa humidity=44.97%RH
+DUMP slot=0x0000031A seq=0x00000B1A temp=22.24C pressure=96803Pa humidity=44.98%RH
+DUMP slot=0x0000031B seq=0x00000B1B temp=22.24C pressure=96806Pa humidity=45.00%RH
+DUMP slot=0x0000031C seq=0x00000B1C temp=22.23C pressure=96810Pa humidity=44.92%RH
+DUMP slot=0x0000031D seq=0x00000B1D temp=22.23C pressure=96807Pa humidity=45.31%RH
+DUMP slot=0x0000031E seq=0x00000B1E temp=22.22C pressure=96803Pa humidity=44.92%RH
+DUMP slot=0x0000031F seq=0x00000B1F temp=22.23C pressure=96804Pa humidity=45.07%RH
+DUMP slot=0x00000320 seq=0x00000B20 temp=22.24C pressure=96806Pa humidity=44.89%RH
+DUMP slot=0x00000321 seq=0x00000B21 temp=22.22C pressure=96803Pa humidity=45.02%RH
+DUMP slot=0x00000322 seq=0x00000B22 temp=22.23C pressure=96801Pa humidity=44.87%RH
+DUMP slot=0x00000323 seq=0x00000B23 temp=22.23C pressure=96807Pa humidity=45.26%RH
+DUMP slot=0x00000324 seq=0x00000B24 temp=22.23C pressure=96804Pa humidity=44.85%RH
+DUMP slot=0x00000325 seq=0x00000B25 temp=22.23C pressure=96801Pa humidity=44.93%RH
+DUMP slot=0x00000326 seq=0x00000B26 temp=22.23C pressure=96801Pa humidity=44.82%RH
+DUMP slot=0x00000327 seq=0x00000B27 temp=22.23C pressure=96812Pa humidity=45.13%RH
+DUMP slot=0x00000328 seq=0x00000B28 temp=22.23C pressure=96805Pa humidity=44.76%RH
+DUMP slot=0x00000329 seq=0x00000B29 temp=22.23C pressure=96810Pa humidity=45.01%RH
+DUMP slot=0x0000032A seq=0x00000B2A temp=22.23C pressure=96801Pa humidity=45.05%RH
+DUMP slot=0x0000032B seq=0x00000B2B temp=22.23C pressure=96801Pa humidity=44.88%RH
+SAMPLE tick=0x000C766E seq=0x00000CC2 temp=22.26C pressure=96804Pa humidity=44.81%RH
+APPEND VERIFIED slot=0x000000C2 seq=0x00000CC2
+DUMP slot=0x0000032C seq=0x00000B2C temp=22.23C pressure=96801Pa humidity=44.84%RH
+DUMP slot=0x0000032D seq=0x00000B2D temp=22.23C pressure=96807Pa humidity=45.02%RH
+DUMP slot=0x0000032E seq=0x00000B2E temp=22.22C pressure=96800Pa humidity=44.92%RH
+DUMP slot=0x0000032F seq=0x00000B2F temp=22.23C pressure=96801Pa humidity=44.81%RH
+DUMP slot=0x00000330 seq=0x00000B30 temp=22.23C pressure=96810Pa humidity=44.71%RH
+DUMP slot=0x00000331 seq=0x00000B31 temp=22.23C pressure=96808Pa humidity=44.94%RH
+DUMP slot=0x00000332 seq=0x00000B32 temp=22.23C pressure=96812Pa humidity=45.06%RH
+DUMP slot=0x00000333 seq=0x00000B33 temp=22.22C pressure=96803Pa humidity=44.77%RH
+DUMP slot=0x00000334 seq=0x00000B34 temp=22.22C pressure=96803Pa humidity=45.15%RH
+DUMP slot=0x00000335 seq=0x00000B35 temp=22.23C pressure=96804Pa humidity=45.19%RH
+DUMP slot=0x00000336 seq=0x00000B36 temp=22.23C pressure=96801Pa humidity=44.79%RH
+DUMP slot=0x00000337 seq=0x00000B37 temp=22.23C pressure=96807Pa humidity=45.06%RH
+DUMP slot=0x00000338 seq=0x00000B38 temp=22.22C pressure=96800Pa humidity=45.05%RH
+DUMP slot=0x00000339 seq=0x00000B39 temp=22.23C pressure=96799Pa humidity=45.22%RH
+DUMP slot=0x0000033A seq=0x00000B3A temp=22.23C pressure=96813Pa humidity=44.76%RH
+DUMP slot=0x0000033B seq=0x00000B3B temp=22.23C pressure=96807Pa humidity=45.01%RH
+DUMP slot=0x0000033C seq=0x00000B3C temp=22.24C pressure=96809Pa humidity=45.36%RH
+DUMP slot=0x0000033D seq=0x00000B3D temp=22.23C pressure=96805Pa humidity=45.06%RH
+DUMP slot=0x0000033E seq=0x00000B3E temp=22.23C pressure=96805Pa humidity=45.37%RH
+DUMP slot=0x0000033F seq=0x00000B3F temp=22.22C pressure=96803Pa humidity=45.02%RH
+DUMP slot=0x00000340 seq=0x00000B40 temp=22.24C pressure=96809Pa humidity=45.18%RH
+DUMP slot=0x00000341 seq=0x00000B41 temp=22.23C pressure=96804Pa humidity=45.30%RH
+DUMP slot=0x00000342 seq=0x00000B42 temp=22.23C pressure=96812Pa humidity=45.38%RH
+DUMP slot=0x00000343 seq=0x00000B43 temp=22.23C pressure=96802Pa humidity=44.96%RH
+DUMP slot=0x00000344 seq=0x00000B44 temp=22.23C pressure=96805Pa humidity=45.39%RH
+DUMP slot=0x00000345 seq=0x00000B45 temp=22.24C pressure=96806Pa humidity=45.30%RH
+DUMP slot=0x00000346 seq=0x00000B46 temp=22.23C pressure=96808Pa humidity=45.11%RH
+DUMP slot=0x00000347 seq=0x00000B47 temp=22.23C pressure=96801Pa humidity=45.57%RH
+DUMP slot=0x00000348 seq=0x00000B48 temp=22.23C pressure=96805Pa humidity=45.18%RH
+DUMP slot=0x00000349 seq=0x00000B49 temp=22.22C pressure=96812Pa humidity=45.52%RH
+DUMP slot=0x0000034A seq=0x00000B4A temp=22.23C pressure=96813Pa humidity=45.23%RH
+SAMPLE tick=0x000C7768 seq=0x00000CC3 temp=22.27C pressure=96803Pa humidity=44.85%RH
+APPEND VERIFIED slot=0x000000C3 seq=0x00000CC3
+DUMP slot=0x0000034B seq=0x00000B4B temp=22.24C pressure=96806Pa humidity=44.72%RH
+DUMP slot=0x0000034C seq=0x00000B4C temp=22.24C pressure=96806Pa humidity=45.05%RH
+DUMP slot=0x0000034D seq=0x00000B4D temp=22.22C pressure=96812Pa humidity=44.94%RH
+DUMP slot=0x0000034E seq=0x00000B4E temp=22.23C pressure=96807Pa humidity=44.97%RH
+DUMP slot=0x0000034F seq=0x00000B4F temp=22.23C pressure=96812Pa humidity=45.04%RH
+DUMP slot=0x00000350 seq=0x00000B50 temp=22.23C pressure=96812Pa humidity=44.94%RH
+DUMP slot=0x00000351 seq=0x00000B51 temp=22.24C pressure=96806Pa humidity=44.61%RH
+DUMP slot=0x00000352 seq=0x00000B52 temp=22.23C pressure=96812Pa humidity=45.31%RH
+DUMP slot=0x00000353 seq=0x00000B53 temp=22.23C pressure=96799Pa humidity=44.85%RH
+DUMP slot=0x00000354 seq=0x00000B54 temp=22.22C pressure=96806Pa humidity=45.03%RH
+DUMP slot=0x00000355 seq=0x00000B55 temp=22.23C pressure=96813Pa humidity=44.92%RH
+DUMP slot=0x00000356 seq=0x00000B56 temp=22.22C pressure=96814Pa humidity=44.87%RH
+DUMP slot=0x00000357 seq=0x00000B57 temp=22.22C pressure=96806Pa humidity=45.30%RH
+DUMP slot=0x00000358 seq=0x00000B58 temp=22.24C pressure=96814Pa humidity=44.59%RH
+DUMP slot=0x00000359 seq=0x00000B59 temp=22.22C pressure=96803Pa humidity=44.79%RH
+DUMP slot=0x0000035A seq=0x00000B5A temp=22.23C pressure=96808Pa humidity=44.95%RH
+DUMP slot=0x0000035B seq=0x00000B5B temp=22.23C pressure=96804Pa humidity=44.89%RH
+DUMP slot=0x0000035C seq=0x00000B5C temp=22.23C pressure=96813Pa humidity=45.32%RH
+DUMP slot=0x0000035D seq=0x00000B5D temp=22.24C pressure=96809Pa humidity=44.89%RH
+DUMP slot=0x0000035E seq=0x00000B5E temp=22.23C pressure=96802Pa humidity=45.01%RH
+DUMP slot=0x0000035F seq=0x00000B5F temp=22.23C pressure=96808Pa humidity=44.98%RH
+DUMP slot=0x00000360 seq=0x00000B60 temp=22.24C pressure=96811Pa humidity=44.86%RH
+DUMP slot=0x00000361 seq=0x00000B61 temp=22.24C pressure=96806Pa humidity=44.70%RH
+DUMP slot=0x00000362 seq=0x00000B62 temp=22.24C pressure=96806Pa humidity=45.33%RH
+DUMP slot=0x00000363 seq=0x00000B63 temp=22.23C pressure=96805Pa humidity=45.04%RH
+DUMP slot=0x00000364 seq=0x00000B64 temp=22.24C pressure=96806Pa humidity=44.86%RH
+DUMP slot=0x00000365 seq=0x00000B65 temp=22.24C pressure=96807Pa humidity=44.86%RH
+DUMP slot=0x00000366 seq=0x00000B66 temp=22.24C pressure=96809Pa humidity=44.96%RH
+DUMP slot=0x00000367 seq=0x00000B67 temp=22.24C pressure=96803Pa humidity=44.88%RH
+DUMP slot=0x00000368 seq=0x00000B68 temp=22.22C pressure=96800Pa humidity=44.93%RH
+DUMP slot=0x00000369 seq=0x00000B69 temp=22.24C pressure=96806Pa humidity=44.89%RH
+SAMPLE tick=0x000C7862 seq=0x00000CC4 temp=22.27C pressure=96803Pa humidity=44.99%RH
+APPEND VERIFIED slot=0x000000C4 seq=0x00000CC4
+DUMP slot=0x0000036A seq=0x00000B6A temp=22.24C pressure=96803Pa humidity=44.95%RH
+DUMP slot=0x0000036B seq=0x00000B6B temp=22.24C pressure=96807Pa humidity=44.96%RH
+DUMP slot=0x0000036C seq=0x00000B6C temp=22.24C pressure=96804Pa humidity=45.12%RH
+DUMP slot=0x0000036D seq=0x00000B6D temp=22.24C pressure=96804Pa humidity=44.94%RH
+DUMP slot=0x0000036E seq=0x00000B6E temp=22.24C pressure=96800Pa humidity=45.08%RH
+DUMP slot=0x0000036F seq=0x00000B6F temp=22.24C pressure=96809Pa humidity=44.91%RH
+DUMP slot=0x00000370 seq=0x00000B70 temp=22.24C pressure=96800Pa humidity=45.37%RH
+DUMP slot=0x00000371 seq=0x00000B71 temp=22.24C pressure=96809Pa humidity=44.97%RH
+DUMP slot=0x00000372 seq=0x00000B72 temp=22.25C pressure=96805Pa humidity=45.25%RH
+DUMP slot=0x00000373 seq=0x00000B73 temp=22.24C pressure=96804Pa humidity=44.99%RH
+DUMP slot=0x00000374 seq=0x00000B74 temp=22.24C pressure=96800Pa humidity=45.12%RH
+DUMP slot=0x00000375 seq=0x00000B75 temp=22.24C pressure=96806Pa humidity=45.10%RH
+DUMP slot=0x00000376 seq=0x00000B76 temp=22.23C pressure=96802Pa humidity=45.13%RH
+DUMP slot=0x00000377 seq=0x00000B77 temp=22.24C pressure=96803Pa humidity=45.01%RH
+DUMP slot=0x00000378 seq=0x00000B78 temp=22.25C pressure=96805Pa humidity=44.82%RH
+DUMP slot=0x00000379 seq=0x00000B79 temp=22.24C pressure=96809Pa humidity=44.86%RH
+DUMP slot=0x0000037A seq=0x00000B7A temp=22.24C pressure=96803Pa humidity=44.91%RH
+DUMP slot=0x0000037B seq=0x00000B7B temp=22.24C pressure=96809Pa humidity=45.37%RH
+DUMP slot=0x0000037C seq=0x00000B7C temp=22.24C pressure=96814Pa humidity=44.96%RH
+DUMP slot=0x0000037D seq=0x00000B7D temp=22.25C pressure=96810Pa humidity=44.84%RH
+DUMP slot=0x0000037E seq=0x00000B7E temp=22.24C pressure=96801Pa humidity=45.28%RH
+DUMP slot=0x0000037F seq=0x00000B7F temp=22.24C pressure=96809Pa humidity=44.96%RH
+DUMP slot=0x00000380 seq=0x00000B80 temp=22.24C pressure=96814Pa humidity=44.96%RH
+DUMP slot=0x00000381 seq=0x00000B81 temp=22.24C pressure=96807Pa humidity=44.68%RH
+DUMP slot=0x00000382 seq=0x00000B82 temp=22.24C pressure=96809Pa humidity=44.80%RH
+DUMP slot=0x00000383 seq=0x00000B83 temp=22.24C pressure=96807Pa humidity=44.92%RH
+DUMP slot=0x00000384 seq=0x00000B84 temp=22.24C pressure=96809Pa humidity=45.14%RH
+DUMP slot=0x00000385 seq=0x00000B85 temp=22.24C pressure=96804Pa humidity=44.86%RH
+DUMP slot=0x00000386 seq=0x00000B86 temp=22.24C pressure=96804Pa humidity=45.25%RH
+DUMP slot=0x00000387 seq=0x00000B87 temp=22.24C pressure=96804Pa humidity=45.14%RH
+DUMP slot=0x00000388 seq=0x00000B88 temp=22.24C pressure=96807Pa humidity=44.64%RH
+SAMPLE tick=0x000C795C seq=0x00000CC5 temp=22.26C pressure=96806Pa humidity=45.10%RH
+APPEND VERIFIED slot=0x000000C5 seq=0x00000CC5
+DUMP slot=0x00000389 seq=0x00000B89 temp=22.24C pressure=96803Pa humidity=44.94%RH
+DUMP slot=0x0000038A seq=0x00000B8A temp=22.24C pressure=96801Pa humidity=44.87%RH
+DUMP slot=0x0000038B seq=0x00000B8B temp=22.25C pressure=96805Pa humidity=45.00%RH
+DUMP slot=0x0000038C seq=0x00000B8C temp=22.24C pressure=96815Pa humidity=44.96%RH
+DUMP slot=0x0000038D seq=0x00000B8D temp=22.24C pressure=96804Pa humidity=44.88%RH
+DUMP slot=0x0000038E seq=0x00000B8E temp=22.25C pressure=96807Pa humidity=45.08%RH
+DUMP slot=0x0000038F seq=0x00000B8F temp=22.24C pressure=96807Pa humidity=44.88%RH
+DUMP slot=0x00000390 seq=0x00000B90 temp=22.24C pressure=96809Pa humidity=45.02%RH
+DUMP slot=0x00000391 seq=0x00000B91 temp=22.24C pressure=96804Pa humidity=44.89%RH
+DUMP slot=0x00000392 seq=0x00000B92 temp=22.25C pressure=96807Pa humidity=44.91%RH
+DUMP slot=0x00000393 seq=0x00000B93 temp=22.25C pressure=96807Pa humidity=44.69%RH
+DUMP slot=0x00000394 seq=0x00000B94 temp=22.24C pressure=96804Pa humidity=44.78%RH
+DUMP slot=0x00000395 seq=0x00000B95 temp=22.25C pressure=96805Pa humidity=44.92%RH
+DUMP slot=0x00000396 seq=0x00000B96 temp=22.24C pressure=96804Pa humidity=45.02%RH
+DUMP slot=0x00000397 seq=0x00000B97 temp=22.24C pressure=96804Pa humidity=45.25%RH
+DUMP slot=0x00000398 seq=0x00000B98 temp=22.25C pressure=96805Pa humidity=45.12%RH
+DUMP slot=0x00000399 seq=0x00000B99 temp=22.24C pressure=96804Pa humidity=45.04%RH
+DUMP slot=0x0000039A seq=0x00000B9A temp=22.24C pressure=96815Pa humidity=45.00%RH
+DUMP slot=0x0000039B seq=0x00000B9B temp=22.25C pressure=96805Pa humidity=44.97%RH
+DUMP slot=0x0000039C seq=0x00000B9C temp=22.25C pressure=96802Pa humidity=44.72%RH
+DUMP slot=0x0000039D seq=0x00000B9D temp=22.25C pressure=96811Pa humidity=45.24%RH
+DUMP slot=0x0000039E seq=0x00000B9E temp=22.24C pressure=96807Pa humidity=44.93%RH
+DUMP slot=0x0000039F seq=0x00000B9F temp=22.25C pressure=96805Pa humidity=44.82%RH
+DUMP slot=0x000003A0 seq=0x00000BA0 temp=22.24C pressure=96803Pa humidity=44.84%RH
+DUMP slot=0x000003A1 seq=0x00000BA1 temp=22.24C pressure=96809Pa humidity=44.78%RH
+DUMP slot=0x000003A2 seq=0x00000BA2 temp=22.24C pressure=96806Pa humidity=45.04%RH
+DUMP slot=0x000003A3 seq=0x00000BA3 temp=22.24C pressure=96804Pa humidity=45.01%RH
+DUMP slot=0x000003A4 seq=0x00000BA4 temp=22.24C pressure=96809Pa humidity=44.84%RH
+DUMP slot=0x000003A5 seq=0x00000BA5 temp=22.24C pressure=96809Pa humidity=44.87%RH
+DUMP slot=0x000003A6 seq=0x00000BA6 temp=22.24C pressure=96809Pa humidity=44.75%RH
+DUMP slot=0x000003A7 seq=0x00000BA7 temp=22.23C pressure=96813Pa humidity=45.03%RH
+SAMPLE tick=0x000C7A56 seq=0x00000CC6 temp=22.26C pressure=96801Pa humidity=44.82%RH
+APPEND VERIFIED slot=0x000000C6 seq=0x00000CC6
+DUMP slot=0x000003A8 seq=0x00000BA8 temp=22.23C pressure=96805Pa humidity=44.87%RH
+DUMP slot=0x000003A9 seq=0x00000BA9 temp=22.24C pressure=96804Pa humidity=44.78%RH
+DUMP slot=0x000003AA seq=0x00000BAA temp=22.24C pressure=96806Pa humidity=44.76%RH
+DUMP slot=0x000003AB seq=0x00000BAB temp=22.24C pressure=96809Pa humidity=44.87%RH
+DUMP slot=0x000003AC seq=0x00000BAC temp=22.24C pressure=96798Pa humidity=45.01%RH
+DUMP slot=0x000003AD seq=0x00000BAD temp=22.24C pressure=96803Pa humidity=44.94%RH
+DUMP slot=0x000003AE seq=0x00000BAE temp=22.23C pressure=96802Pa humidity=45.30%RH
+DUMP slot=0x000003AF seq=0x00000BAF temp=22.23C pressure=96805Pa humidity=44.72%RH
+DUMP slot=0x000003B0 seq=0x00000BB0 temp=22.24C pressure=96800Pa humidity=44.97%RH
+DUMP slot=0x000003B1 seq=0x00000BB1 temp=22.24C pressure=96806Pa humidity=45.17%RH
+DUMP slot=0x000003B2 seq=0x00000BB2 temp=22.24C pressure=96809Pa humidity=44.93%RH
+DUMP slot=0x000003B3 seq=0x00000BB3 temp=22.24C pressure=96809Pa humidity=44.97%RH
+DUMP slot=0x000003B4 seq=0x00000BB4 temp=22.24C pressure=96809Pa humidity=44.68%RH
+DUMP slot=0x000003B5 seq=0x00000BB5 temp=22.24C pressure=96807Pa humidity=44.99%RH
+DUMP slot=0x000003B6 seq=0x00000BB6 temp=22.24C pressure=96814Pa humidity=44.98%RH
+DUMP slot=0x000003B7 seq=0x00000BB7 temp=22.23C pressure=96801Pa humidity=45.15%RH
+DUMP slot=0x000003B8 seq=0x00000BB8 temp=22.24C pressure=96807Pa humidity=44.74%RH
+DUMP slot=0x000003B9 seq=0x00000BB9 temp=22.24C pressure=96801Pa humidity=44.94%RH
+DUMP slot=0x000003BA seq=0x00000BBA temp=22.25C pressure=96807Pa humidity=44.91%RH
+DUMP slot=0x000003BB seq=0x00000BBB temp=22.24C pressure=96806Pa humidity=44.94%RH
+DUMP slot=0x000003BC seq=0x00000BBC temp=22.23C pressure=96802Pa humidity=44.90%RH
+DUMP slot=0x000003BD seq=0x00000BBD temp=22.24C pressure=96803Pa humidity=44.94%RH
+DUMP slot=0x000003BE seq=0x00000BBE temp=22.23C pressure=96804Pa humidity=44.98%RH
+DUMP slot=0x000003BF seq=0x00000BBF temp=22.23C pressure=96801Pa humidity=44.92%RH
+DUMP slot=0x000003C0 seq=0x00000BC0 temp=22.24C pressure=96807Pa humidity=45.06%RH
+DUMP slot=0x000003C1 seq=0x00000BC1 temp=22.23C pressure=96805Pa humidity=45.02%RH
+DUMP slot=0x000003C2 seq=0x00000BC2 temp=22.24C pressure=96804Pa humidity=45.05%RH
+DUMP slot=0x000003C3 seq=0x00000BC3 temp=22.24C pressure=96809Pa humidity=45.06%RH
+DUMP slot=0x000003C4 seq=0x00000BC4 temp=22.22C pressure=96803Pa humidity=44.92%RH
+DUMP slot=0x000003C5 seq=0x00000BC5 temp=22.23C pressure=96801Pa humidity=44.87%RH
+DUMP slot=0x000003C6 seq=0x00000BC6 temp=22.23C pressure=96805Pa humidity=44.86%RH
+SAMPLE tick=0x000C7B50 seq=0x00000CC7 temp=22.26C pressure=96804Pa humidity=45.03%RH
+APPEND VERIFIED slot=0x000000C7 seq=0x00000CC7
+DUMP slot=0x000003C7 seq=0x00000BC7 temp=22.23C pressure=96805Pa humidity=44.96%RH
+DUMP slot=0x000003C8 seq=0x00000BC8 temp=22.24C pressure=96800Pa humidity=45.21%RH
+DUMP slot=0x000003C9 seq=0x00000BC9 temp=22.23C pressure=96802Pa humidity=45.00%RH
+DUMP slot=0x000003CA seq=0x00000BCA temp=22.23C pressure=96801Pa humidity=45.23%RH
+DUMP slot=0x000003CB seq=0x00000BCB temp=22.22C pressure=96806Pa humidity=44.89%RH
+DUMP slot=0x000003CC seq=0x00000BCC temp=22.24C pressure=96803Pa humidity=44.89%RH
+DUMP slot=0x000003CD seq=0x00000BCD temp=22.23C pressure=96816Pa humidity=44.81%RH
+DUMP slot=0x000003CE seq=0x00000BCE temp=22.23C pressure=96805Pa humidity=44.89%RH
+DUMP slot=0x000003CF seq=0x00000BCF temp=22.24C pressure=96818Pa humidity=44.88%RH
+DUMP slot=0x000003D0 seq=0x00000BD0 temp=22.24C pressure=96806Pa humidity=44.77%RH
+DUMP slot=0x000003D1 seq=0x00000BD1 temp=22.23C pressure=96805Pa humidity=44.93%RH
+DUMP slot=0x000003D2 seq=0x00000BD2 temp=22.24C pressure=96806Pa humidity=44.75%RH
+DUMP slot=0x000003D3 seq=0x00000BD3 temp=22.24C pressure=96809Pa humidity=44.53%RH
+DUMP slot=0x000003D4 seq=0x00000BD4 temp=22.24C pressure=96801Pa humidity=44.83%RH
+DUMP slot=0x000003D5 seq=0x00000BD5 temp=22.24C pressure=96801Pa humidity=44.83%RH
+DUMP slot=0x000003D6 seq=0x00000BD6 temp=22.24C pressure=96806Pa humidity=44.94%RH
+DUMP slot=0x000003D7 seq=0x00000BD7 temp=22.24C pressure=96806Pa humidity=44.59%RH
+DUMP slot=0x000003D8 seq=0x00000BD8 temp=22.23C pressure=96805Pa humidity=44.92%RH
+DUMP slot=0x000003D9 seq=0x00000BD9 temp=22.23C pressure=96801Pa humidity=44.60%RH
+DUMP slot=0x000003DA seq=0x00000BDA temp=22.25C pressure=96805Pa humidity=44.70%RH
+DUMP slot=0x000003DB seq=0x00000BDB temp=22.25C pressure=96805Pa humidity=44.55%RH
+DUMP slot=0x000003DC seq=0x00000BDC temp=22.25C pressure=96816Pa humidity=44.53%RH
+DUMP slot=0x000003DD seq=0x00000BDD temp=22.25C pressure=96805Pa humidity=44.86%RH
+DUMP slot=0x000003DE seq=0x00000BDE temp=22.24C pressure=96809Pa humidity=44.93%RH
+DUMP slot=0x000003DF seq=0x00000BDF temp=22.24C pressure=96806Pa humidity=44.97%RH
+DUMP slot=0x000003E0 seq=0x00000BE0 temp=22.23C pressure=96802Pa humidity=44.85%RH
+DUMP slot=0x000003E1 seq=0x00000BE1 temp=22.24C pressure=96807Pa humidity=44.62%RH
+DUMP slot=0x000003E2 seq=0x00000BE2 temp=22.25C pressure=96811Pa humidity=44.90%RH
+DUMP slot=0x000003E3 seq=0x00000BE3 temp=22.24C pressure=96801Pa humidity=44.85%RH
+DUMP slot=0x000003E4 seq=0x00000BE4 temp=22.25C pressure=96805Pa humidity=45.20%RH
+DUMP slot=0x000003E5 seq=0x00000BE5 temp=22.25C pressure=96810Pa humidity=44.75%RH
+SAMPLE tick=0x000C7C4A seq=0x00000CC8 temp=22.26C pressure=96801Pa humidity=44.54%RH
+APPEND VERIFIED slot=0x000000C8 seq=0x00000CC8
+DUMP slot=0x000003E6 seq=0x00000BE6 temp=22.24C pressure=96806Pa humidity=44.67%RH
+DUMP slot=0x000003E7 seq=0x00000BE7 temp=22.24C pressure=96814Pa humidity=44.72%RH
+DUMP slot=0x000003E8 seq=0x00000BE8 temp=22.24C pressure=96814Pa humidity=45.12%RH
+DUMP slot=0x000003E9 seq=0x00000BE9 temp=22.24C pressure=96807Pa humidity=44.91%RH
+DUMP slot=0x000003EA seq=0x00000BEA temp=22.24C pressure=96807Pa humidity=44.63%RH
+DUMP slot=0x000003EB seq=0x00000BEB temp=22.24C pressure=96814Pa humidity=44.53%RH
+DUMP slot=0x000003EC seq=0x00000BEC temp=22.25C pressure=96808Pa humidity=44.87%RH
+DUMP slot=0x000003ED seq=0x00000BED temp=22.24C pressure=96814Pa humidity=45.11%RH
+DUMP slot=0x000003EE seq=0x00000BEE temp=22.24C pressure=96803Pa humidity=44.98%RH
+DUMP slot=0x000003EF seq=0x00000BEF temp=22.24C pressure=96815Pa humidity=44.78%RH
+DUMP slot=0x000003F0 seq=0x00000BF0 temp=22.25C pressure=96807Pa humidity=44.85%RH
+DUMP slot=0x000003F1 seq=0x00000BF1 temp=22.25C pressure=96805Pa humidity=44.95%RH
+DUMP slot=0x000003F2 seq=0x00000BF2 temp=22.24C pressure=96807Pa humidity=44.92%RH
+DUMP slot=0x000003F3 seq=0x00000BF3 temp=22.24C pressure=96803Pa humidity=45.03%RH
+DUMP slot=0x000003F4 seq=0x00000BF4 temp=22.24C pressure=96800Pa humidity=44.77%RH
+DUMP slot=0x000003F5 seq=0x00000BF5 temp=22.24C pressure=96806Pa humidity=44.96%RH
+DUMP slot=0x000003F6 seq=0x00000BF6 temp=22.24C pressure=96809Pa humidity=45.19%RH
+DUMP slot=0x000003F7 seq=0x00000BF7 temp=22.25C pressure=96810Pa humidity=44.83%RH
+DUMP slot=0x000003F8 seq=0x00000BF8 temp=22.24C pressure=96801Pa humidity=45.17%RH
+DUMP slot=0x000003F9 seq=0x00000BF9 temp=22.24C pressure=96809Pa humidity=45.00%RH
+DUMP slot=0x000003FA seq=0x00000BFA temp=22.25C pressure=96807Pa humidity=45.12%RH
+DUMP slot=0x000003FB seq=0x00000BFB temp=22.25C pressure=96805Pa humidity=44.92%RH
+DUMP slot=0x000003FC seq=0x00000BFC temp=22.25C pressure=96813Pa humidity=45.19%RH
+DUMP slot=0x000003FD seq=0x00000BFD temp=22.25C pressure=96807Pa humidity=44.91%RH
+DUMP slot=0x000003FE seq=0x00000BFE temp=22.24C pressure=96806Pa humidity=44.92%RH
+DUMP slot=0x000003FF seq=0x00000BFF temp=22.25C pressure=96816Pa humidity=44.83%RH
+DUMP SUMMARY valid=697 blank=327 corrupt=0 read_err=0
+SAMPLE tick=0x000C7D44 seq=0x00000CC9 temp=22.25C pressure=96808Pa humidity=44.77%RH
+APPEND VERIFIED slot=0x000000C9 seq=0x00000CC9
+SAMPLE tick=0x000C7E3E seq=0x00000CCA temp=22.26C pressure=96796Pa humidity=45.11%RH
+APPEND VERIFIED slot=0x000000CA seq=0x00000CCA
+SAMPLE tick=0x000C7F38 seq=0x00000CCB temp=22.27C pressure=96802Pa humidity=44.79%RH
+APPEND VERIFIED slot=0x000000CB seq=0x00000CCB
+SAMPLE tick=0x000C8032 seq=0x00000CCC temp=22.26C pressure=96799Pa humidity=44.86%RH
+APPEND VERIFIED slot=0x000000CC seq=0x00000CCC
+SAMPLE tick=0x000C812C seq=0x00000CCD temp=22.25C pressure=96805Pa humidity=44.99%RH
+APPEND VERIFIED slot=0x000000CD seq=0x00000CCD
+SAMPLE tick=0x000C8226 seq=0x00000CCE temp=22.27C pressure=96800Pa humidity=44.72%RH
+APPEND VERIFIED slot=0x000000CE seq=0x00000CCE
+SAMPLE tick=0x000C8320 seq=0x00000CCF temp=22.26C pressure=96796Pa humidity=45.00%RH
+STACK sensor_free=0x00000520 storage_free=0x00000274 command_free=0x000004D4 heap_free=0x00002498
+IDLE idle_ticks=0x00001012 window_ticks=0x00002710
+OVERRUN COUNT=0x00000000 DROPPED COUNT=0x00000000
+APPEND VERIFIED slot=0x000000CF seq=0x00000CCF
+SAMPLE tick=0x000C841A seq=0x00000CD0 temp=22.27C pressure=96802Pa humidity=44.78%RH
+APPEND VERIFIED slot=0x000000D0 seq=0x00000CD0
+SAMPLE tick=0x000C8514 seq=0x00000CD1 temp=22.26C pressure=96804Pa humidity=44.96%RH
+APPEND VERIFIED slot=0x000000D1 seq=0x00000CD1
+SAMPLE tick=0x000C860E seq=0x00000CD2 temp=22.26C pressure=96804Pa humidity=44.91%RH
+APPEND VERIFIED slot=0x000000D2 seq=0x00000CD2
+SAMPLE tick=0x000C8708 seq=0x00000CD3 temp=22.27C pressure=96808Pa humidity=45.00%RH
+APPEND VERIFIED slot=0x000000D3 seq=0x00000CD3
+SAMPLE tick=0x000C8802 seq=0x00000CD4 temp=22.26C pressure=96807Pa humidity=44.86%RH
+APPEND VERIFIED slot=0x000000D4 seq=0x00000CD4
+SAMPLE tick=0x000C88FC seq=0x00000CD5 temp=22.26C pressure=96802Pa humidity=44.92%RH
+APPEND VERIFIED slot=0x000000D5 seq=0x00000CD5
+SAMPLE tick=0x000C89F6 seq=0x00000CD6 temp=22.26C pressure=96804Pa humidity=45.11%RH
+APPEND VERIFIED slot=0x000000D6 seq=0x00000CD6
+SAMPLE tick=0x000C8AF0 seq=0x00000CD7 temp=22.26C pressure=96802Pa humidity=45.29%RH
+APPEND VERIFIED slot=0x000000D7 seq=0x00000CD7
+SAMPLE tick=0x000C8BEA seq=0x00000CD8 temp=22.27C pressure=96805Pa humidity=45.06%RH
+APPEND VERIFIED slot=0x000000D8 seq=0x00000CD8
+SAMPLE tick=0x000C8CE4 seq=0x00000CD9 temp=22.27C pressure=96819Pa humidity=45.04%RH
+APPEND VERIFIED slot=0x000000D9 seq=0x00000CD9
+SAMPLE tick=0x000C8DDE seq=0x00000CDA temp=22.27C pressure=96803Pa humidity=45.32%RH
+APPEND VERIFIED slot=0x000000DA seq=0x00000CDA
+SAMPLE tick=0x000C8ED8 seq=0x00000CDB temp=22.27C pressure=96806Pa humidity=44.79%RH
+APPEND VERIFIED slot=0x000000DB seq=0x00000CDB
+SAMPLE tick=0x000C8FD2 seq=0x00000CDC temp=22.26C pressure=96812Pa humidity=44.86%RH
+APPEND VERIFIED slot=0x000000DC seq=0x00000CDC
+SAMPLE tick=0x000C90CC seq=0x00000CDD temp=22.26C pressure=96807Pa humidity=44.68%RH
+APPEND VERIFIED slot=0x000000DD seq=0x00000CDD
+SAMPLE tick=0x000C91C6 seq=0x00000CDE temp=22.26C pressure=96804Pa humidity=45.09%RH
+APPEND VERIFIED slot=0x000000DE seq=0x00000CDE
+SAMPLE tick=0x000C92C0 seq=0x00000CDF temp=22.27C pressure=96802Pa humidity=45.02%RH
+APPEND VERIFIED slot=0x000000DF seq=0x00000CDF
+COMPLETED LINE: status
+STATUS append_slot=0x000000E0 next_seq=0x00000CE0 queue_dropped=0x00000000
+STACK sensor_free=0x00000520 storage_free=0x00000274 command_free=0x000004D4 heap_free=0x00002498
+IDLE idle_ticks=0x000BCE18 uptime_ticks=0x000C9391
+OVERRUN COUNT=0x00000000 DROPPED COUNT=0x00000000
+SAMPLE tick=0x000C93BA seq=0x00000CE0 temp=22.26C pressure=96801Pa humidity=44.93%RH
+APPEND VERIFIED slot=0x000000E0 seq=0x00000CE0
+SAMPLE tick=0x000C94B4 seq=0x00000CE1 temp=22.26C pressure=96801Pa humidity=44.97%RH
+APPEND VERIFIED slot=0x000000E1 seq=0x00000CE1
+SAMPLE tick=0x000C95AE seq=0x00000CE2 temp=22.26C pressure=96804Pa humidity=44.76%RH
+APPEND VERIFIED slot=0x000000E2 seq=0x00000CE2
+SAMPLE tick=0x000C96A8 seq=0x00000CE3 temp=22.25C pressure=96800Pa humidity=44.88%RH
+APPEND VERIFIED slot=0x000000E3 seq=0x00000CE3
+SAMPLE tick=0x000C97A2 seq=0x00000CE4 temp=22.27C pressure=96805Pa humidity=45.23%RH
+APPEND VERIFIED slot=0x000000E4 seq=0x00000CE4
+SAMPLE tick=0x000C989C seq=0x00000CE5 temp=22.26C pressure=96804Pa humidity=44.86%RH
+APPEND VERIFIED slot=0x000000E5 seq=0x00000CE5
+SAMPLE tick=0x000C9996 seq=0x00000CE6 temp=22.25C pressure=96805Pa humidity=44.86%RH
+APPEND VERIFIED slot=0x000000E6 seq=0x00000CE6
+SAMPLE tick=0x000C9A90 seq=0x00000CE7 temp=22.26C pressure=96799Pa humidity=44.75%RH
+APPEND VERIFIED slot=0x000000E7 seq=0x00000CE7
+SAMPLE tick=0x000C9B8A seq=0x00000CE8 temp=22.26C pressure=96801Pa humidity=44.76%RH
+APPEND VERIFIED slot=0x000000E8 seq=0x00000CE8
+SAMPLE tick=0x000C9C84 seq=0x00000CE9 temp=22.25C pressure=96799Pa humidity=45.08%RH
+APPEND VERIFIED slot=0x000000E9 seq=0x00000CE9
+SAMPLE tick=0x000C9D7E seq=0x00000CEA temp=22.26C pressure=96807Pa humidity=44.73%RH
+APPEND VERIFIED slot=0x000000EA seq=0x00000CEA
+SAMPLE tick=0x000C9E78 seq=0x00000CEB temp=22.26C pressure=96807Pa humidity=44.91%RH
+APPEND VERIFIED slot=0x000000EB seq=0x00000CEB
+SAMPLE tick=0x000C9F72 seq=0x00000CEC temp=22.26C pressure=96804Pa humidity=45.24%RH
+APPEND VERIFIED slot=0x000000EC seq=0x00000CEC
+S

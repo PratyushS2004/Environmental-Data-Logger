@@ -1,0 +1,28 @@
+Taken on commit 8055b82 (status + dump commands in StartCommandTask).
+
+dump-short.log (stale PuTTY lines stripped; begins at first RECOVERY status= line):
+- Before dump: append_slot=0x32, next_seq=0x32, queue_dropped=0, command_free=0x510, heap_free=0x2498.
+- dump started right after slot=0x47 (72 records); StorageTask appended 0x48..0x4A cleanly between DUMP lines with no mid-line interleaving.
+- DUMP printed slots 0x00..0x4A continuously (slot == seq).
+- DUMP SUMMARY valid=75 blank=949 corrupt=0 read_err=0.
+- After dump: command_free dipped from 0x510 to 0x4F8 and stayed flat; heap_free stayed 0x2498; queue_dropped=0, OVERRUN COUNT=0, DROPPED COUNT=0.
+- IDLE dipped from 0x24F6 to 0x222D during the dump window, then returned to 0x24F6.
+
+dump-post-wrap.log (PuTTY header stripped; mid-run capture on already-wrapped board, no RECOVERY line):
+- Before dump: append_slot=0xA0, next_seq=0xCA0, queue_dropped=0, OVERRUN COUNT=0, DROPPED COUNT=0, command_free=0x4F8, heap_free=0x2498.
+- Sector 0 (0x000..0x0B8): 185 valid (seq=0xC00..0xCB8), 71 blank (0x0B9..0x0FF).
+- Sector 1 (0x100..0x1FF): 256 blank (erased-ahead sector).
+- Sectors 2-3 (0x200..0x3FF): 512 valid (seq=0xA00..0xBFF).
+- DUMP SUMMARY valid=697 blank=327 corrupt=0 read_err=0 (697 + 327 = 1024).
+- All seq 0xA00..0xCB8 present with zero gaps (0xCB8 - 0xA00 + 1 = 697). Zero mid-line interleaving (only trailing 'S' on PuTTY close).
+- After dump: append_slot=0xE0, next_seq=0xCE0 (+64 samples), queue_dropped=0, OVERRUN COUNT=0, DROPPED COUNT=0, command_free=0x4D4, heap_free=0x2498.
+- IDLE dipped to 0x1012 / 0x2710 (~41% idle) during the 10 s window covering the ~5 s dump.
+
+spi-mutex-mutation.log (temporary mutation: osMutexAcquire/Release removed around Flash_Read in dump; NOT committed):
+- First dump collided with StorageTask append of slot=0x0D:
+  - APPEND ERROR: READBACK MISMATCH
+  - LOGGER FAULT: APPEND FAILED, WRITES STOPPED. (StorageTask suspended)
+  - DUMP ERROR slot=0x00000004 status=0x02 (HAL_BUSY)
+  - DUMP SUMMARY valid=4 blank=0 corrupt=0 read_err=1
+- After 4 samples (0x0E..0x11) filled recordQueue, SensorTask printed DROP seq=0x12 total=0x01 onward (reaching total=0x90).
+- Subsequent dumps succeeded (valid=13 blank=1011 corrupt=0 read_err=0) because StorageTask was suspended.
