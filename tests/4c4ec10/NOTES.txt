@@ -1,0 +1,15 @@
+Taken at commit 4c4ec10 (adding `status` and `UNKNOWN COMMAND` handling in StartCommandTask).
+Stale PuTTY header line stripped; log begins at the first RECOVERY line.
+
+Prediction: normal logging unchanged until `status` is typed, then logger and health lines print cleanly.
+
+Verified:
+- First `status`: append_slot=0x00000036 next_seq=0x00000036 queue_dropped=0x00000000, command_free=0x00000560, heap_free=0x00002498, IDLE idle_ticks=0x00003284 uptime_ticks=0x00003566, OVERRUN COUNT=0x00000000 DROPPED COUNT=0x00000000.
+- Second `status` (~11 s later): append_slot=0x00000062 next_seq=0x00000062 (+44 samples), cumulative idle_ticks=0x00005B4D uptime_ticks=0x00006098 (+11,058 ms), command_free stayed 0x00000560.
+- SensorTask 10 s windows stayed at window_ticks=0x00002710.
+- Unknown command (`he;llo`): printed `COMPLETED LINE: he;llo` and `UNKNOWN COMMAND`.
+- No line interleaving, no overruns, no drops.
+
+Unproven:
+- `append_slot` wrap at 0x400 during `status` (run ended at seq=0xBE).
+- `dump` command not implemented yet.
