@@ -45,24 +45,26 @@ A provisioning image left on the board erases the log on every reset. The only p
                    │
        BME280 configure + calibration ──► failure ──► halt
                    │
-       create mutex, queue, tasks; start scheduler
+       create mutexes, queue, stream buffer, tasks; start scheduler
                    │
-        ┌──────────┴──────────────────────────┐
-        │                                     │
-   SensorTask (above normal)            StorageTask (normal)
-        │                                     │
-   wait for next 250 ms slot            wait for a record (blocks)
-        │                                     │
-   BME280 forced measurement            append: blank check ► program ► readback ► compare
-        │                                     │
-   build 16 B record (hardware CRC)     advance slot, 1023 wraps to 0
-        │                                     │
-   send to queue, no wait ─── depth 4 ──►     entered a new sector? ► erase the next one
-        │   queue full ► DROP line            │
-        │                                     append or erase failed?
-        │                                     └── yes ──► print reason, suspend task
-        │
-   advance seq, print SAMPLE line
+   ┌───────────────┼─────────────────────────────┐
+   │               │                             │
+SensorTask     StorageTask                 CommandTask
+(above normal) (normal)                    (below normal)
+   │               │                             │
+wait 250 ms    wait for a record (blocks)  wait for UART RX byte (stream buffer)
+   │               │                             │
+BME280 read    lock spiMutex               `status`: snapshot append_slot under
+   │           append + readback compare      spiMutex, print health/counters
+build 16 B     advance slot (1023 -> 0)    `dump`: lock spiMutex per slot,
+(hw CRC)       new sector? erase next         Flash_Read, unlock, classify, print
+   │           unlock spiMutex                   │
+queue send         │                       unknown command -> UNKNOWN COMMAND
+no wait ──4──► append or erase failed?
+queue full ►   └── yes ──► print reason,
+DROP line          unlock, suspend task
+   │
+advance seq, print SAMPLE line
 ```
 
 The sensor driver, flash driver, record builder and recovery scan are separate modules, and the scan reads flash through a callback so it can be tested on a PC without hardware. Until 80083d8 the firmware was a single superloop. The modules under `App/` did not change when it was split into tasks. Only `main.c` did.
@@ -73,7 +75,15 @@ The sensor driver, flash driver, record builder and recovery scan are separate m
 
 **SensorTask** runs above normal priority, because it is the one with a deadline. It wakes with `vTaskDelayUntil`, which schedules from the previous wake time rather than from when the loop finished, so the period does not drift. It reads the sensor, builds the record, and sends it to the queue with a zero timeout. It owns `seq`.
 
-**StorageTask** runs at normal priority. It has no deadline and only reacts to the queue. It blocks until a record arrives, appends it, owns the append slot, and runs the erase-ahead.
+**StorageTask** runs at normal priority. It has no deadline and only reacts to the queue. It blocks until a record arrives, takes `spiMutex`, appends the record, advances `append_slot`, runs the erase-ahead, and releases `spiMutex`.
+
+**CommandTask** runs at below normal priority with a 2048 byte stack. It reads commands from the UART console using a 140 byte FreeRTOS stream buffer (`streambuf`, trigger level 1):
+
+- **UART RX and ORE recovery.** `StartCommandTask` arms `HAL_UART_Receive_IT` for one byte at a time. `HAL_UART_RxCpltCallback` pushes `rx_byte` into `streambuf` with `xStreamBufferSendFromISR` before re-arming, so the next byte cannot overwrite it, and increments `drop_count` if the buffer is full. It skips re-arming when `huart->ErrorCode != HAL_UART_ERROR_NONE`, because `UART_Start_Receive_IT` clears `ErrorCode` and would hide an overrun from `HAL_UART_ErrorCallback`. The error callback checks `HAL_UART_ERROR_ORE`, increments `overrun_count`, and always re-arms RX so receiving stays alive after a UART error.
+- **Line handling.** Bytes are collected into a line buffer; lines that exceed it print `ERROR: TOO MANY CHARACTERS` and reset. Completed lines are formatted into a single 128 byte buffer and printed in one `Test_Print` call so tasks cannot interleave mid-line.
+- **`status`** takes `spiMutex` only to copy `append_slot`, releases it, and prints `STATUS` (`append_slot`, `next_seq`, `queue_dropped`), `STACK` (including `command_free` and `heap_free`), cumulative `IDLE` (`idle_ticks` and `uptime_ticks`, so it does not disturb SensorTask's 10 s window), and `OVERRUN COUNT`/`DROPPED COUNT`.
+- **`dump`** walks slots `0` to `1023` in slot order. For each slot it locks `spiMutex`, calls polled `Flash_Read`, unlocks `spiMutex`, checks `HAL_OK` (printing `DUMP ERROR` and stopping the dump on error), classifies with `SensorRecord_Classify`, and prints valid records plus a final `DUMP SUMMARY` of `valid`, `blank`, `corrupt`, and `read_err`.
+- Any other non-empty line prints `UNKNOWN COMMAND`.
 
 **Queue and drops.** The queue holds 4 finished records. If it is full, SensorTask does not wait. It prints `DROP seq=... total=...`, counts the drop, and still advances `seq`, so a dropped sample leaves a gap in `seq`. The depth covers 1 s of samples, so a sector erase fits with room to spare: about 50 ms measured, 400 ms worst case by the datasheet figure used in the design.
 
@@ -95,11 +105,12 @@ DMA saves very little here. At 84 MHz the polled transfer kept the CPU for about
 **Idle time.** A tick hook counts every 1 ms tick that interrupts the Idle task (`idle_ticks` in `freertos.c`). This is a sample, not a measurement: a task that runs for part of a tick and then blocks before the next one reads as idle. In normal running, 9,470 of every 10,000 ticks are idle (94.7%). Before the sensor wait yielded it was 9,150. The busy time that remains is mostly the polled UART prints: about 11.7 ms per sample for the SAMPLE and APPEND VERIFIED lines at 115200 baud. During an erase-ahead nearly every tick is idle, so the flash yield does hand the CPU over.
 
 **Shared resources.**
-- **UART.** `Test_Print` takes a mutex once the scheduler objects exist, and prints directly before that. The mutex has priority inheritance.
-- **CRC unit.** `HAL_CRC_Calculate` resets the unit and then accumulates, so two tasks sharing it could corrupt a CRC without any error. At runtime only SensorTask uses it. The append verify no longer recomputes the CRC (see below), and the recovery scan uses it before the scheduler starts.
-- **SPI flash.** Only StorageTask uses it after startup, so it has no lock yet. The BME280 is on I2C, so the two tasks share no bus.
+- **SPI flash.** `spiMutex` protects the SPI1 bus and `append_slot` between StorageTask and CommandTask. StorageTask holds it across append, slot advance, and erase-ahead; CommandTask holds it only to copy `append_slot` (`status`) or for a single `Flash_Read` (`dump`), releasing it before printing.
+- **UART.** `Test_Print` takes `uartMutex` once the scheduler objects exist, and prints directly before that. Both mutexes use priority inheritance.
+- **Lock order.** Always take `spiMutex` before `uartMutex`, never the reverse, so the two tasks cannot deadlock.
+- **CRC unit.** `HAL_CRC_Calculate` resets `CRC->DR` and then accumulates without locking. SensorTask uses it in `SensorRecord_Build`, the recovery scan uses it before the scheduler starts, and CommandTask uses it via `SensorRecord_Classify` during `dump`. `SensorRecord_CalculateCRC` wraps the 3-word calculation in weak `CRC_Lock()` / `CRC_Unlock()` hooks, which `main.c` overrides with `taskENTER_CRITICAL()` / `taskEXIT_CRITICAL()` once the scheduler is running.
 
-FreeRTOS owns SysTick, so the HAL tick runs on TIM6. SysTick, PendSV and TIM6 are all at priority 15, the lowest. The DMA2 Stream 3 interrupt is at 6. An interrupt that calls a `FromISR` function must be at `configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY` (5) or numerically above it, so that FreeRTOS critical sections can mask it.
+FreeRTOS owns SysTick, so the HAL tick runs on TIM6. SysTick, PendSV and TIM6 are all at priority 15, the lowest. The DMA2 Stream 3 and USART2 interrupts are at 6. An interrupt that calls a `FromISR` function must be at `configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY` (5) or numerically above it, so that FreeRTOS critical sections can mask it.
 
 **Stack.** SensorTask prints a `STACK` line every 10 s with the minimum free stack each task has had (the FreeRTOS high-water mark). At 1024 bytes, SensorTask used 728 bytes (29% free), mostly in `snprintf`. Its stack was raised to 2048 bytes, which left 1320 bytes free, and 1304 after the idle counter added locals. StorageTask used 372 of its 1024 bytes before wraparound, 388 with the erase-ahead, 416 with the flash yield, 396 at 9c489dc, and 408 with DMA at 5d63ab5 (see Limits for why these marks move).
 
@@ -190,6 +201,10 @@ Console excerpts from the earlier hardware runs are in [`tests/689b536/evidence-
 | 412ac74 | Page program data over DMA, with the wait still polling ([log](tests/412ac74/)). 198 appends, each read back and compared, with seq and slot in step, and every tick delta 250. Idle ticks and stack marks were identical to 9c489dc. |
 | 5d63ab5 | DMA with the task notification wait ([logs](tests/5d63ab5/)). 205 appends from a blank log with slot equal to seq, and every tick delta 250. A missing notification would have timed out the wait and failed the append, so each verified append also shows the callback woke StorageTask. Idle was unchanged at 9,470 to 9,471 per 10,000. StorageTask's mark went 12 bytes deeper after 20 s (see Limits). Mutation check: with `HAL_SPI_TxCpltCallback` misspelled, the empty weak HAL callback ran instead, and the first append timed out. StorageTask stopped, seq 1 to 4 filled the queue, and every later sample dropped. Idle rose to 9,510. |
 | 259c843 | HardFault report ([logs](tests/259c843/)). Three forced faults from a temporary trigger, never committed, at `0x08100000` in the reserved gap above flash. A read in SensorTask reported a precise bus fault (CFSR `0x8200`) with BFAR `0x08100000` and the PC on the load instruction. A write in the same place reported an imprecise bus fault (CFSR `0x400`) with no valid BFAR and the PC one instruction past the store, because the store had gone into the write buffer. A read in `main()` before the scheduler gave EXC_RETURN `0xFFFFFFF9` (MSP) and no task line. Each PC and LR was looked up in the flashed ELF. |
+| 650b497 | UART RX stream buffer, echo, and drop/ORE counters ([log](tests/650b497/)). Clean single-line echo (`COMPLETED LINE: hello`) with zero interleaving, burst paste returned `ERROR: TOO MANY CHARACTERS`, and a debugger-forced ORE (CPU paused while typing `ab`) incremented `OVERRUN COUNT` to `0x01` and re-armed RX cleanly. |
+| 4c4ec10 | `status` and unknown command handling in CommandTask ([log](tests/4c4ec10/)). Two `status` calls ~11 s apart matched `append_slot` and `next_seq` (+44 samples), cumulative `idle_ticks` and `uptime_ticks` advanced without disturbing SensorTask's 10 s `window_ticks=0x2710` reports, and `he;llo` printed `UNKNOWN COMMAND`. Zero interleaving, drops, or overruns. |
+| 8055b82 | `dump` and `spiMutex` verification ([logs](tests/8055b82/)). Short dump printed `valid=75 blank=949 corrupt=0 read_err=0` with StorageTask appending slots `0x48..0x4A` cleanly between dump lines. Post-wrap dump on an already-wrapped log printed all `seq=0xA00..0xCB8` with zero gaps (`valid=697 blank=327 corrupt=0 read_err=0`), `command_free=0x4D4`, `heap_free=0x2498`, and zero drops or overruns. Mutation check: removing `spiMutex` around `Flash_Read` in `dump` collided with StorageTask on slot `0x0D` and produced `APPEND ERROR: READBACK MISMATCH`, `LOGGER FAULT`, and `DUMP ERROR slot=0x00000004 status=0x02` (`HAL_BUSY`), then `DROP` lines once `recordQueue` filled. |
+| f75366a | `CRC_Lock` / `CRC_Unlock` smoke test ([log](tests/f75366a/)). Boot completed `SCAN_OK` in 126 ms and `BOOT ERASE` in 57 ms (confirming TIM6 stayed unmasked before the scheduler). `stattus` printed `UNKNOWN COMMAND`, `status` matched `append_slot`/`next_seq` (`0x62`), and `dump` printed `valid=115 blank=909 corrupt=0 read_err=0` with zero interleaving, drops, or overruns. |
 
 Readings during the runs were about 21.7 °C, 99,260 Pa and 47 to 50 %RH, which is plausible for an indoor room in Columbus, Ohio.
 
@@ -214,7 +229,7 @@ The fix (3fa350d) enables SPI1 once right after initialization, while chip selec
 These were not tested, or were tested only partly:
 
 - **Power loss.** Resume was shown across resets between appends, never across a power cut during a flash program, and there is no USB-unplug power cycle run. Torn records were tested only as simulated records in host and board tests. The accurate claim is "recovers from torn records (simulated)", not "survives power loss".
-- **Untested paths on hardware.** The CORRUPT skip has not run on real flash with the current code (an earlier board test passed, but that code was lost, and the host tests cover the algorithm). The `READBACK MISMATCH` path, the `SAMPLES SKIPPED` path, and the erase-ahead and boot erase fault paths have never fired on hardware.
+- **Untested paths on hardware.** The CORRUPT skip has not run on real flash with the current code (an earlier board test passed, but that code was lost, and the host tests cover the algorithm). The `READBACK MISMATCH` path has only fired under the `spiMutex` mutation, not during normal operation. The `SAMPLES SKIPPED` path and the erase-ahead and boot erase fault paths have never fired on hardware.
 - **Reset during an erase.** The boot erase exists for a reset that lands in the middle of an erase-ahead, and that case has not been tried on hardware. On hardware the boot erase has only cleared sectors that were already blank. Erasing sectors that held records was shown only by the erase-ahead. The interrupted erase is covered only as a simulated state in host test 5.
 - **Short history and flash wear.** The log keeps only the last 2 to 3 minutes. One lap of 1024 slots takes 256 s, so each sector is erased about 340 times a day, plus once per boot for one of them. At the 100,000 erase cycles commonly quoted for this chip (not checked against the datasheet), that wears the log region out in under a year of continuous running. A larger log region or wear leveling would fix both.
 - **Flash yield.** Not shown: whether sleeping a tick per poll changes the erase time. Boot erases, which poll, and erase-aheads, which sleep, have all taken 49 to 53 ms, which is within normal variation.
@@ -238,12 +253,11 @@ These were not tested, or were tested only partly:
 - **Metadata journal.** `metadata_journal.c` and `metadata_crc.c` are in the repository but are host tested only and not compiled into the firmware. That work is paused.
 - **Provisioning safety.** A provisioning image left flashed erases the log on every reset.
 - **Boot scan time.** Pass 1 reads all 1024 slots on every boot, so the scan takes about 125 ms even on an empty log. The fill-once scan stopped at the first blank slot.
+- **Live dump order and polled reads.** `dump` walks slots `0` to `1023` in slot order rather than sequence order, and it does not pause logging, so records appended mid-dump can appear in the output if the writer is ahead of the reader's slot. It calls polled `Flash_Read` one 16 byte slot at a time. On a post-wrap dump, idle time dropped to about 41% during the ~5 s dump window. The `CRC_Lock` / `CRC_Unlock` guard passed a smoke test at f75366a, but the mid-CRC preemption race itself has not been forced on hardware.
 
 ## Future work
 
-- A mutex around the SPI flash once a second task needs it (for example the command task below)
-- A UART command task (`status`, `dump`)
-- DMA for flash reads, once a dump command reads the whole log
+- DMA for flash reads, now that `dump` reads the whole log
 - A larger log region or wear leveling, for longer history and less wear per sector
 - A real power-cut test during flash programming and during an erase, and a power-cycle resume run
 - Finding the last 1.3 ms of busy time per sample, for example by timing the data read with the DWT cycle counter
