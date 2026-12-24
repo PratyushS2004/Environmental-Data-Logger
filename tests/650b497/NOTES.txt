@@ -1,0 +1,16 @@
+UART RX stream buffer, echo task, and drop/overrun counter evidence
+Commit: 650b497 (log captured right before commit; only comments added afterward)
+
+File:
+- uart-rx-echo-counters.log (stripped 9 stale leading lines before RECOVERY)
+
+What was verified on hardware:
+- Boot: SCAN_OK slot 0 seq 0 (125 ms), BOOT ERASE (54 ms).
+- Idle 10 s report: OVERRUN COUNT=0x00000000 DROPPED COUNT=0x00000000.
+- Clean single-call echo: COMPLETED LINE: hello (null-terminated, no interleaving).
+- Burst paste: clean ERROR: TOO MANY CHARACTERS prints (non-interleaved).
+  (Earlier run before ORE ErrorCode fix also caught DROPPED COUNT=0x00000026 on a heavier paste.)
+- Debugger ORE recovery test: paused CPU, typed 'ab' (triggered ORE, 'b' lost), resumed, typed 'ok'+Enter.
+  - OVERRUN COUNT bumped to 0x00000001 on the next 10 s report.
+  - COMPLETED LINE: onfiguration information for theaok (leftover paste + 'a' + 'ok'), proving RX re-armed.
+- Stack/heap stayed healthy: command_free=0x5B0, sensor_free=0x518, storage_free=0x274, heap_free=0x2498.

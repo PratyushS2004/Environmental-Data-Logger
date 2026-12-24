@@ -1,0 +1,30 @@
+Heap and CommandTask stub check at 3293464
+==========================================
+
+Build: Debug, 53,960 B flash, 21,272 B RAM, zero warnings. The run used
+the working tree that became 3293464, with no other changes.
+
+Log: heap-check.log, PuTTY 2026-12-06 15:09:45. The log was
+re-provisioned before the run, so the boot is SCAN_OK slot 0 seq 0.
+
+Results
+- No RTOS CREATE FAILED line: all mutexes, the queue and the three
+  tasks were created.
+- heap_free = 0x2558 = 9,560 B in both STACK lines (constant, as
+  expected, since nothing allocates after osKernelStart).
+  Used: 15,360 - 9,560 = 5,800 B. Stacks 2048 + 1024 + 2048 = 5,120 B.
+  The other 680 B are the three TCBs, two mutexes, the queue and its
+  64 B of storage, and heap_4's 8 B header per block (9 blocks).
+- command_free = 0x780 = 1,920 B of 2,048. 128 B used by the stub:
+  the initial context frame FreeRTOS builds at task creation, plus the
+  osDelay / vTaskDelay call frames and interrupt frames.
+- Unchanged from 9c489dc / 5d63ab5: sensor_free 0x518,
+  storage_free 0x274, 102 tick deltas all 0xFA, 103 appends with
+  slot == seq, no DROP, no fault.
+- IDLE 0x24FA of 0x2710 (was 0x24FE). The stub wakes every 1 ms, but
+  it runs for a fraction of a tick and blocks before the next one, so
+  the tick-hook idle sample cannot see it.
+
+Predictions (Pratyush): heap about 9 KB free (close, 9,560); command
+free 2,048 (actual 1,920, a task always holds its saved context);
+nothing else changes (correct).

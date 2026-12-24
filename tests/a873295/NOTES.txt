@@ -1,0 +1,40 @@
+SPI lock in StorageTask at a873295
+==================================
+
+Build: Debug, 54,028 B flash, 21,272 B RAM, zero warnings. The run used
+the working tree that became a873295, with no other changes.
+
+Log: spi-lock-reset.log, PuTTY 2026-12-06 16:04:29. Lines before the
+first RECOVERY line were from the previous firmware and are removed.
+One session: flash, run, reset button, run.
+
+No other task uses SPI yet, so this run only shows the lock costs
+nothing and that append_slot now comes from main(). It does not show
+the lock protecting anything (that is the planned mutation check).
+
+Boot 1 (after flashing)
+- RECOVERY SCAN_OK append_slot 0x369 next_seq 0x3369, erase_sector 0.
+  The board had run the 3293464 image since 15:09 without a
+  re-provision: 0x3369 = 13,161 records, about 55 min and 12 full
+  wraps. 0x3369 mod 0x400 = 0x369, so slot == seq mod 1024 held.
+- 109 samples, all tick deltas 0xFA, appends slot 0x369 to 0x3D5
+  continuous, no DROP, no fault.
+- STACK x2: sensor 0x518, storage 0x274, command 0x780,
+  heap 0x2558. IDLE 0x24FA / 0x2710. Identical to 3293464.
+
+Reset (button) during the APPEND print for slot 0x3D5
+- Last append before reset: slot 0x3D5 seq 0x33D5 (line cut off by the
+  reset after "seq", SAMPLE line shows 0x33D5).
+- RECOVERY SCAN_OK append_slot 0x3D6 next_seq 0x33D6, erase_sector 0.
+- First append after reset: slot 0x3D6 seq 0x33D6.
+
+Boot 2
+- 70 samples to seq 0x341B, all tick deltas 0xFA, no DROP.
+- Wrap at slot 0x3FF -> 0: ERASE AHEAD 0x007FA000 status 0
+  elapsed 0x35 idle 0x35, run under the lock, next append slot 0
+  seq 0x3400 with no gap.
+- STACK x1 (run stopped at about 17 s): same four values.
+
+Predictions (Pratyush): first run unchanged (correct); first append
+after reset = last append before reset + 1 = second RECOVERY
+append_slot (correct, 0x3D6).

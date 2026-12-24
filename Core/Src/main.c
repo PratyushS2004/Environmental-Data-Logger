@@ -19,11 +19,16 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "cmsis_os.h"
-
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "cmsis_os2.h"
 #include "flash_layout.h"
+#include "portmacro.h"
 #include "recovery_scan.h"
+#include "sensor_record.h"
+#include "stream_buffer.h"
+#include <stddef.h>
+#include <stdint.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -67,6 +72,13 @@ const osThreadAttr_t StorageTask_attributes = {
   .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
+/* Definitions for CommandTask */
+osThreadId_t CommandTaskHandle;
+const osThreadAttr_t CommandTask_attributes = {
+  .name = "CommandTask",
+  .stack_size = 512 * 4,
+  .priority = (osPriority_t) osPriorityBelowNormal,
+};
 /* Definitions for recordQueue */
 osMessageQueueId_t recordQueueHandle;
 const osMessageQueueAttr_t recordQueue_attributes = {
@@ -77,9 +89,24 @@ osMutexId_t uartMutexHandle;
 const osMutexAttr_t uartMutex_attributes = {
   .name = "uartMutex"
 };
+/* Definitions for spiMutex */
+osMutexId_t spiMutexHandle;
+const osMutexAttr_t spiMutex_attributes = {
+  .name = "spiMutex"
+};
 /* USER CODE BEGIN PV */
 static ScanResult recovery_result;
 static BME280_Calibration calibration;
+static uint32_t append_slot;
+/* UART RX stream: ISR writes rx_byte into streambuf; CommandTask drains it.
+ * Counters are monotonic (written only by the USART2 ISR) so tasks can read
+ * them without a read-modify-write race. */
+StreamBufferHandle_t streambuf;
+static uint8_t rx_byte;
+static volatile uint32_t overrun_count;
+static volatile uint32_t drop_count;
+static volatile uint32_t next_seq;
+static volatile uint32_t dropped = 0; 
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -92,6 +119,7 @@ static void MX_USART2_UART_Init(void);
 static void MX_CRC_Init(void);
 void StartSensorTask(void *argument);
 void StartStorageTask(void *argument);
+void StartCommandTask(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -560,6 +588,7 @@ if ((recovery_status == SCAN_OK) &&
     uint8_t calib_2[Block_2_Length];
 
     HAL_StatusTypeDef sensor_status;
+    append_slot = recovery_result.append_slot;
 
     /*
      * Boot erase. A reset can land in the middle of an erase-ahead,
@@ -631,6 +660,9 @@ if ((recovery_status == SCAN_OK) &&
   /* creation of uartMutex */
   uartMutexHandle = osMutexNew(&uartMutex_attributes);
 
+  /* creation of spiMutex */
+  spiMutexHandle = osMutexNew(&spiMutex_attributes);
+
   /* USER CODE BEGIN RTOS_MUTEX */
   /* add mutexes, ... */
   /* USER CODE END RTOS_MUTEX */
@@ -648,6 +680,9 @@ if ((recovery_status == SCAN_OK) &&
   recordQueueHandle = osMessageQueueNew (4, sizeof(SensorRecord), &recordQueue_attributes);
 
   /* USER CODE BEGIN RTOS_QUEUES */
+  /* 140 B covers ~12 ms at 115200 baud (~11.5 B/ms); trigger level 1 wakes
+   * CommandTask as soon as a single byte arrives. */
+  streambuf = xStreamBufferCreate(140, 1);
   /* add queues, ... */
   /* USER CODE END RTOS_QUEUES */
 
@@ -658,8 +693,24 @@ if ((recovery_status == SCAN_OK) &&
   /* creation of StorageTask */
   StorageTaskHandle = osThreadNew(StartStorageTask, NULL, &StorageTask_attributes);
 
+  /* creation of CommandTask */
+  CommandTaskHandle = osThreadNew(StartCommandTask, NULL, &CommandTask_attributes);
+
   /* USER CODE BEGIN RTOS_THREADS */
-  /* add threads, ... */
+  /*
+   * Every object above comes from the FreeRTOS heap. If the heap
+   * runs out, osMutexNew / osMessageQueueNew / osThreadNew return
+   * NULL and nothing else reports it: a missing task simply never
+   * runs. Check them all before starting the scheduler.
+   */
+  if (uartMutexHandle == NULL || spiMutexHandle == NULL ||
+      recordQueueHandle == NULL || SensorTaskHandle == NULL ||
+      StorageTaskHandle == NULL || CommandTaskHandle == NULL ||  
+      streambuf == NULL) 
+  {
+      Test_Print("RTOS CREATE FAILED. HEAP TOO SMALL? HALTED.\r\n");
+      while (1) { }
+  }
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
@@ -948,6 +999,30 @@ void BME280_Yield(void)
     }
 }
 
+/*
+ * Overrides sensor_record.c's weak CRC_Lock/CRC_Unlock hooks.
+ * Once the scheduler runs, SensorTask and CommandTask (during dump)
+ * can both call HAL_CRC_Calculate, which resets CRC->DR without
+ * locking. A short critical section prevents preemption during the
+ * 3-word calculation without adding a mutex. Before osKernelStart
+ * there is no preemption and taskENTER_CRITICAL would mask TIM6.
+ */
+void CRC_Lock(void)
+{
+    if (xTaskGetSchedulerState() == taskSCHEDULER_RUNNING)
+    {
+        taskENTER_CRITICAL();
+    }
+}
+
+void CRC_Unlock(void)
+{
+    if (xTaskGetSchedulerState() == taskSCHEDULER_RUNNING)
+    {
+        taskEXIT_CRITICAL();
+    }
+}
+
 static TaskHandle_t volatile flash_dma_waiter = NULL;
 
 void Flash_TxBegin(void)
@@ -995,6 +1070,33 @@ void HAL_SPI_ErrorCallback(SPI_HandleTypeDef *hspi){
         portYIELD_FROM_ISR(woken);
     }
 }
+
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart){
+    if(huart->Instance == USART2){
+        BaseType_t woken = pdFALSE;
+        /* Queue rx_byte before re-arming so the next byte cannot overwrite it. */
+        if(xStreamBufferSendFromISR(streambuf, &rx_byte, 1, &woken) == 0){
+            drop_count++;
+        }
+        /* Skip re-arming when an error is pending: UART_Start_Receive_IT resets
+         * ErrorCode to NONE, which would hide ORE from HAL_UART_ErrorCallback. */
+        if (huart->ErrorCode == HAL_UART_ERROR_NONE) {
+            HAL_UART_Receive_IT(&huart2, &rx_byte, 1);
+        }
+        portYIELD_FROM_ISR(woken); 
+    }
+}
+
+void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart){
+    if(huart->Instance == USART2){
+        /* Inspect ErrorCode before re-arming clears it; always re-arm so RX
+         * does not stay disabled after any UART error. */
+        if (huart->ErrorCode & HAL_UART_ERROR_ORE){
+            overrun_count++;
+        }
+        HAL_UART_Receive_IT(&huart2, &rx_byte, 1);
+    }
+}
 /* USER CODE END 4 */
 
 /* USER CODE BEGIN Header_StartSensorTask */
@@ -1007,8 +1109,7 @@ void HAL_SPI_ErrorCallback(SPI_HandleTypeDef *hspi){
 void StartSensorTask(void *argument)
 {
   /* USER CODE BEGIN 5 */
-  uint32_t next_seq = recovery_result.next_seq;
-  uint32_t dropped = 0;
+  next_seq = recovery_result.next_seq;
   uint32_t stack_report_count = 0;
   TickType_t last_wake = xTaskGetTickCount();
   TickType_t report_tick = last_wake;
@@ -1166,6 +1267,14 @@ void StartSensorTask(void *argument)
             Test_PrintHex32(osThreadGetStackSpace(SensorTaskHandle));
             Test_Print(" storage_free=0x");
             Test_PrintHex32(osThreadGetStackSpace(StorageTaskHandle));
+            Test_Print(" command_free=0x");
+            Test_PrintHex32(osThreadGetStackSpace(CommandTaskHandle));
+            /*
+             * All heap allocation happens before the scheduler starts,
+             * so this value should never change while running.
+             */
+            Test_Print(" heap_free=0x");
+            Test_PrintHex32((uint32_t)xPortGetFreeHeapSize());
             Test_Print("\r\n");
 
             /*
@@ -1180,6 +1289,12 @@ void StartSensorTask(void *argument)
             Test_PrintHex32(now_idle - report_idle);
             Test_Print(" window_ticks=0x");
             Test_PrintHex32((uint32_t)(now_tick - report_tick));
+            Test_Print("\r\n");
+
+            Test_Print("OVERRUN COUNT=0x");
+            Test_PrintHex32(overrun_count);
+            Test_Print(" DROPPED COUNT=0x");
+            Test_PrintHex32(drop_count);
             Test_Print("\r\n");
 
             report_tick = now_tick;
@@ -1200,11 +1315,19 @@ void StartStorageTask(void *argument)
 {
   /* USER CODE BEGIN StartStorageTask */
   SensorRecord record;
-  uint32_t append_slot = recovery_result.append_slot;
   /* Infinite loop */
   for(;;)
   {
     osMessageQueueGet(recordQueueHandle, &record, NULL, osWaitForever);
+    /*
+     * spiMutex covers the append, the slot advance and the
+     * erase-ahead together. Whoever holds it sees append_slot and
+     * the blank sector ahead of it agree. Released before every
+     * suspend, so a dump still works after a logger fault.
+     * Lock order: SPI then UART (the prints below take uartMutex).
+     * Never take SPI while holding UART.
+     */
+    osMutexAcquire(spiMutexHandle, osWaitForever);
      /*
          * Logger_AppendRecord performs the destination blank
          * check, one program attempt, a readback, and an exact
@@ -1215,6 +1338,7 @@ void StartStorageTask(void *argument)
         {
             Test_Print(
                 "LOGGER FAULT: APPEND FAILED, WRITES STOPPED.\r\n");
+            osMutexRelease(spiMutexHandle);
             while (1) { vTaskSuspend(NULL); }
         }
         
@@ -1264,11 +1388,190 @@ void StartStorageTask(void *argument)
             {
                 Test_Print(
                     "LOGGER FAULT: ERASE AHEAD FAILED, WRITES STOPPED.\r\n");
+                osMutexRelease(spiMutexHandle);
                 while (1) { vTaskSuspend(NULL); }
             }
         }
+        osMutexRelease(spiMutexHandle);
   }
   /* USER CODE END StartStorageTask */
+}
+
+/* USER CODE BEGIN Header_StartCommandTask */
+/**
+* @brief Function implementing the CommandTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_StartCommandTask */
+void StartCommandTask(void *argument)
+{
+  /* USER CODE BEGIN StartCommandTask */
+  HAL_UART_Receive_IT(&huart2, &rx_byte, 1);
+  char word[64];
+  size_t len = 0;
+  uint8_t data;
+  for(;;)
+  {
+    if (xStreamBufferReceive(streambuf, &data, 1, portMAX_DELAY) == 1)
+    {
+      if (data != '\r' && data != '\n')
+      {
+        if (len < sizeof(word) - 1)
+        {
+          word[len++] = data;
+        }
+        else
+        {
+          Test_Print("ERROR: TOO MANY CHARACTERS\r\n");
+          len = 0;
+        }
+      }
+      else
+      {
+        if (len > 0)
+        {
+          word[len] = '\0';
+          /* Format into one buffer so Test_Print holds uartMutex for the
+           * entire line and other tasks cannot interleave mid-print. */
+          char line[128];
+          (void)snprintf(line, sizeof(line), "COMPLETED LINE: %s\r\n", word);
+          Test_Print(line);
+          len = 0;
+
+          if (strcmp(word, "status") == 0)
+          {
+            osMutexAcquire(spiMutexHandle, osWaitForever);
+            uint32_t slot = append_slot;
+            osMutexRelease(spiMutexHandle);
+
+            (void)snprintf(
+                line, sizeof(line),
+                "STATUS append_slot=0x%08lX next_seq=0x%08lX queue_dropped=0x%08lX\r\n",
+                (unsigned long)slot,
+                (unsigned long)next_seq,
+                (unsigned long)dropped);
+            Test_Print(line);
+
+            /*
+             * All heap allocation happens before the scheduler starts,
+             * so heap_free should never change while running.
+             */
+            (void)snprintf(
+                line, sizeof(line),
+                "STACK sensor_free=0x%08lX storage_free=0x%08lX command_free=0x%08lX heap_free=0x%08lX\r\n",
+                (unsigned long)osThreadGetStackSpace(SensorTaskHandle),
+                (unsigned long)osThreadGetStackSpace(StorageTaskHandle),
+                (unsigned long)osThreadGetStackSpace(CommandTaskHandle),
+                (unsigned long)xPortGetFreeHeapSize());
+            Test_Print(line);
+
+            /*
+             * Print cumulative counters so status does not disturb
+             * SensorTask's 10 s idle window.
+             */
+            TickType_t now_tick = xTaskGetTickCount();
+            uint32_t now_idle = idle_ticks;
+
+            (void)snprintf(
+                line, sizeof(line),
+                "IDLE idle_ticks=0x%08lX uptime_ticks=0x%08lX\r\n",
+                (unsigned long)now_idle,
+                (unsigned long)now_tick);
+            Test_Print(line);
+
+            (void)snprintf(
+                line, sizeof(line),
+                "OVERRUN COUNT=0x%08lX DROPPED COUNT=0x%08lX\r\n",
+                (unsigned long)overrun_count,
+                (unsigned long)drop_count);
+            Test_Print(line);
+          }
+          else if (strcmp(word, "dump") == 0)
+          {
+            uint32_t valid_count = 0;
+            uint32_t blank_count = 0;
+            uint32_t corrupt_count = 0;
+            uint32_t read_err_count = 0;
+            uint32_t slot = 0;
+
+            while (slot < FLASH_LOG_SLOT_COUNT)
+            {
+              uint32_t address = FLASH_LOG_BASE_ADDRESS +
+                  (slot * SENSOR_RECORD_SIZE_BYTES);
+              uint8_t buffer[SENSOR_RECORD_SIZE_BYTES];
+
+              osMutexAcquire(spiMutexHandle, osWaitForever);
+              HAL_StatusTypeDef status =
+                  Flash_Read(address, buffer, sizeof(buffer), &hspi1);
+              osMutexRelease(spiMutexHandle);
+
+              if (status != HAL_OK)
+              {
+                read_err_count++;
+                (void)snprintf(
+                    line, sizeof(line),
+                    "DUMP ERROR slot=0x%08lX status=0x%02lX\r\n",
+                    (unsigned long)slot,
+                    (unsigned long)status);
+                Test_Print(line);
+                break;
+              }
+
+              SensorRecordClassification classification =
+                  SensorRecord_Classify(buffer);
+              if (classification == SENSOR_RECORD_VALID)
+              {
+                SensorRecord record;
+                memcpy(&record, buffer, sizeof(record));
+                int32_t temp = record.temperature_centi_c;
+                uint32_t temp_mag =
+                    (temp < 0) ? (uint32_t)(-temp) : (uint32_t)temp;
+
+                (void)snprintf(
+                    line, sizeof(line),
+                    "DUMP slot=0x%08lX seq=0x%08lX temp=%s%lu.%02luC pressure=%luPa humidity=%lu.%02lu%%RH\r\n",
+                    (unsigned long)slot,
+                    (unsigned long)record.seq,
+                    (temp < 0) ? "-" : "",
+                    (unsigned long)(temp_mag / 100U),
+                    (unsigned long)(temp_mag % 100U),
+                    (unsigned long)record.pressure_pa,
+                    (unsigned long)(record.humidity_centi_pct / 100U),
+                    (unsigned long)(record.humidity_centi_pct % 100U));
+                Test_Print(line);
+                valid_count++;
+              }
+              else if (classification == SENSOR_RECORD_BLANK)
+              {
+                blank_count++;
+              }
+              else
+              {
+                corrupt_count++;
+              }
+
+              slot++;
+            }
+
+            (void)snprintf(
+                line, sizeof(line),
+                "DUMP SUMMARY valid=%lu blank=%lu corrupt=%lu read_err=%lu\r\n",
+                (unsigned long)valid_count,
+                (unsigned long)blank_count,
+                (unsigned long)corrupt_count,
+                (unsigned long)read_err_count);
+            Test_Print(line);
+          }
+          else
+          {
+            Test_Print("UNKNOWN COMMAND\r\n");
+          }
+        }
+      }
+    }
+  }
+  /* USER CODE END StartCommandTask */
 }
 
 /**

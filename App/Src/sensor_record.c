@@ -3,6 +3,15 @@
 
 extern CRC_HandleTypeDef hcrc;
 
+/* Default: no-op before the scheduler or in host tests. A strong override replaces these. */
+__attribute__((weak)) void CRC_Lock(void)
+{
+}
+
+__attribute__((weak)) void CRC_Unlock(void)
+{
+}
+
 uint32_t SensorRecord_CalculateCRC(const SensorRecord *record)
 {
     if (record == NULL) {
@@ -20,7 +29,11 @@ uint32_t SensorRecord_CalculateCRC(const SensorRecord *record)
      */
     crc_words[2] = ((uint32_t)record->humidity_centi_pct << 16) | (uint32_t)(uint16_t)record->temperature_centi_c;
 
-    return HAL_CRC_Calculate(&hcrc, crc_words, SENSOR_RECORD_CRC_WORDS);
+    CRC_Lock();
+    uint32_t crc = HAL_CRC_Calculate(&hcrc, crc_words, SENSOR_RECORD_CRC_WORDS);
+    CRC_Unlock();
+
+    return crc;
 }
 
 SensorRecordStatus SensorRecord_Build(SensorRecord *out, uint32_t seq, int32_t temperature_centi_c,

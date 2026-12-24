@@ -1,0 +1,16 @@
+Smoke test for scheduler-aware CRC_Lock / CRC_Unlock hooks
+Commit: f75366a (log captured right before commit; source unchanged)
+
+File:
+- crc-guard-smoke.log (PuTTY header line stripped; begins at RECOVERY)
+
+Verified on hardware:
+- Boot: RECOVERY status=SCAN_OK append_slot=0x00000000 next_seq=0x00000000 (elapsed_ticks=0x7E, 126 ms) and BOOT ERASE address=0x007FA000 status=0x00000000 (elapsed_ticks=0x39, 57 ms). TIM6 was not masked during the boot scan.
+- Commands: `stattus` printed UNKNOWN COMMAND; `status` printed append_slot=0x62 next_seq=0x62 queue_dropped=0, command_free=0x510, heap_free=0x2498, OVERRUN COUNT=0, DROPPED COUNT=0.
+- Dump: slots 0x00..0x72 printed cleanly while StorageTask appended 0x6F..0x73 between DUMP lines with no mid-line interleaving. Live slot-order dump picked up 0x6F..0x72 as it passed those slots.
+- DUMP SUMMARY valid=115 blank=909 corrupt=0 read_err=0 (115 + 909 = 1024).
+- Post-dump health: sensor_free=0x520, storage_free=0x274, command_free=0x4F0, heap_free=0x2498, window_ticks=0x2710, idle_ticks=0x20F9, OVERRUN COUNT=0, DROPPED COUNT=0.
+- Trailing 'S' at end of log is from closing PuTTY.
+
+Unproven:
+- The rare mid-CRC preemption race itself was not forced (no mutation run with CRC_Lock/CRC_Unlock disabled).
