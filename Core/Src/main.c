@@ -21,6 +21,7 @@
 #include "cmsis_os.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "cmsis_os2.h"
 #include "flash_layout.h"
 #include "portmacro.h"
 #include "recovery_scan.h"
@@ -103,6 +104,8 @@ StreamBufferHandle_t streambuf;
 static uint8_t rx_byte;
 static volatile uint32_t overrun_count;
 static volatile uint32_t drop_count;
+static volatile uint32_t next_seq;
+static volatile uint32_t dropped = 0; 
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -1081,8 +1084,7 @@ void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart){
 void StartSensorTask(void *argument)
 {
   /* USER CODE BEGIN 5 */
-  uint32_t next_seq = recovery_result.next_seq;
-  uint32_t dropped = 0;
+  next_seq = recovery_result.next_seq;
   uint32_t stack_report_count = 0;
   TickType_t last_wake = xTaskGetTickCount();
   TickType_t report_tick = last_wake;
@@ -1386,27 +1388,88 @@ void StartCommandTask(void *argument)
   uint8_t data;
   for(;;)
   {
-    if(xStreamBufferReceive(streambuf, &data, 1, portMAX_DELAY) == 1){
-        if(data != '\r' && data !='\n'){
-            if(len < sizeof(word) - 1){
-                word[len++] = data;
-            }else{
-                Test_Print("ERROR: TOO MANY CHARACTERS\r\n");
-                len = 0;
-            }
-        }else{
-            if(len > 0){
-                word[len] = '\0';
-                /* Format into one buffer so Test_Print holds uartMutex for the
-                 * entire line and other tasks cannot interleave mid-print. */
-                char line[96];
-                (void)snprintf(line, sizeof(line), "COMPLETED LINE: %s\r\n", word);
-                Test_Print(line);
-                len = 0;
-            }       
+    if (xStreamBufferReceive(streambuf, &data, 1, portMAX_DELAY) == 1)
+    {
+      if (data != '\r' && data != '\n')
+      {
+        if (len < sizeof(word) - 1)
+        {
+          word[len++] = data;
+        }
+        else
+        {
+          Test_Print("ERROR: TOO MANY CHARACTERS\r\n");
+          len = 0;
+        }
+      }
+      else
+      {
+        if (len > 0)
+        {
+          word[len] = '\0';
+          /* Format into one buffer so Test_Print holds uartMutex for the
+           * entire line and other tasks cannot interleave mid-print. */
+          char line[128];
+          (void)snprintf(line, sizeof(line), "COMPLETED LINE: %s\r\n", word);
+          Test_Print(line);
+          len = 0;
+
+          if (strcmp(word, "status") == 0)
+          {
+            osMutexAcquire(spiMutexHandle, osWaitForever);
+            uint32_t slot = append_slot;
+            osMutexRelease(spiMutexHandle);
+
+            (void)snprintf(
+                line, sizeof(line),
+                "STATUS append_slot=0x%08lX next_seq=0x%08lX queue_dropped=0x%08lX\r\n",
+                (unsigned long)slot,
+                (unsigned long)next_seq,
+                (unsigned long)dropped);
+            Test_Print(line);
+
+            /*
+             * All heap allocation happens before the scheduler starts,
+             * so heap_free should never change while running.
+             */
+            (void)snprintf(
+                line, sizeof(line),
+                "STACK sensor_free=0x%08lX storage_free=0x%08lX command_free=0x%08lX heap_free=0x%08lX\r\n",
+                (unsigned long)osThreadGetStackSpace(SensorTaskHandle),
+                (unsigned long)osThreadGetStackSpace(StorageTaskHandle),
+                (unsigned long)osThreadGetStackSpace(CommandTaskHandle),
+                (unsigned long)xPortGetFreeHeapSize());
+            Test_Print(line);
+
+            /*
+             * Print cumulative counters so status does not disturb
+             * SensorTask's 10 s idle window.
+             */
+            TickType_t now_tick = xTaskGetTickCount();
+            uint32_t now_idle = idle_ticks;
+
+            (void)snprintf(
+                line, sizeof(line),
+                "IDLE idle_ticks=0x%08lX uptime_ticks=0x%08lX\r\n",
+                (unsigned long)now_idle,
+                (unsigned long)now_tick);
+            Test_Print(line);
+
+            (void)snprintf(
+                line, sizeof(line),
+                "OVERRUN COUNT=0x%08lX DROPPED COUNT=0x%08lX\r\n",
+                (unsigned long)overrun_count,
+                (unsigned long)drop_count);
+            Test_Print(line);
+          }
+          else
+          {
+            Test_Print("UNKNOWN COMMAND\r\n");
+          }
+        }
+      }
     }
-}
-}
+  }
   /* USER CODE END StartCommandTask */
 }
 
